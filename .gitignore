@@ -1,0 +1,38 @@
+# Secrets — ne jamais commiter
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+credentials*.json
+
+# Données de marché (volumineuses, régénérables)
+data/raw/
+data/curated/
+data/features/
+*.parquet
+*.duckdb
+
+# Résultats d'exécution
+logs/
+runs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS / éditeurs
+.DS_Store
+.idea/
+.vscode/
