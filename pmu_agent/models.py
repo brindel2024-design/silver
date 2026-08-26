@@ -107,6 +107,11 @@ class Course:
         return self.discipline in OBSTACLE
 
     @property
+    def est_etrangere(self) -> bool:
+        """Reunion hors de France : le flux PMU y est nettement plus pauvre."""
+        return (self.pays or "FRANCE").strip().upper() not in {"FRANCE", ""}
+
+    @property
     def partants_courants(self) -> List[Partant]:
         """Partants reellement au depart (non-partants exclus)."""
         return [p for p in self.partants if not p.non_partant]

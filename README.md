@@ -98,6 +98,7 @@ change :
 
 ```bash
 pmu-agent local exemples/R3C1_saisie_manuelle.csv --budget 10
+pmu-agent local exemples/R1C3_allemagne.csv          # reunion etrangere
 ```
 
 Le CSV accepte des metadonnees en commentaire et un partant par ligne :
@@ -213,7 +214,17 @@ toute la course perdante en esperance. L'agent le dit alors explicitement et
 designe le meilleur rapport chance / cote, sans le faire passer pour une
 opportunite.
 
-### 7. La mesure
+### 7. Les reunions etrangeres
+
+Le PMU couvre l'Allemagne, l'Angleterre, l'Irlande, l'Italie, la Suede... Le
+flux y est nettement plus pauvre : ni ferrure, ni chronos, performances
+detaillees souvent absentes, non-partants qui remontent tard. L'agent le
+detecte au pays de la reunion, neutralise les criteres manquants, abaisse
+l'indice de confiance et le dit dans les avertissements plutot que de rendre
+un pronostic aussi affirmatif que sur une course francaise. Les paris proposes
+restent ceux que le PMU ouvre reellement sur la course.
+
+### 8. La mesure
 
 `pmu-agent backtest` rejoue des journees terminees et donne trois choses : la
 reussite brute (base gagnante, base placee, selection dans les cinq), le
@@ -250,7 +261,7 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 92 tests, sans acces reseau
+pytest -q          # 94 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les

@@ -123,7 +123,12 @@ def _scenario(evaluation: Evaluation, ouverture: float) -> str:
 
     nature = "trot" if course.est_trot else ("obstacle" if course.est_obstacle else "plat")
     distance = f"{course.distance} m" if course.distance else "distance inconnue"
-    phrases.append(f"{course.libelle or course.code} : {nb} partants, {nature}, {distance}")
+    lieu = f" a {course.hippodrome}" if course.hippodrome else ""
+    if course.est_etrangere:
+        lieu += f" ({course.pays.title()})"
+    phrases.append(
+        f"{course.libelle or course.code}{lieu} : {nb} partants, {nature}, {distance}"
+    )
 
     if course.est_trot:
         reculs = [p.handicap_distance for p in course.partants_courants if p.handicap_distance]
@@ -169,6 +174,8 @@ def _confiance(evaluation: Evaluation, ouverture: float) -> float:
     base = 100.0 * (0.55 * min(top / 0.35, 1.0) + 0.25 * (1.0 - ouverture) + 0.20 * couverture)
     if not evaluation.a_des_cotes:
         base *= 0.80        # sans marche, le pronostic est plus fragile
+    if evaluation.course.est_etrangere:
+        base *= 0.90        # donnees plus pauvres, entourage moins lisible
     return round(max(0.0, min(100.0, base)), 1)
 
 
@@ -224,6 +231,14 @@ def _avertissements(evaluation: Evaluation) -> List[str]:
         messages.append(
             "donnees partielles sur cette course (" + ", ".join(manquants[:5]) + ")"
         )
+    if course.est_etrangere:
+        messages.append(
+            f"reunion etrangere ({course.pays.title()}) : le flux PMU y est plus "
+            "pauvre (ferrure, chronos et performances detaillees souvent absents) "
+            "et les non-partants tardent a remonter ; pronostic a prendre avec "
+            "plus de reserve qu'une course francaise"
+        )
+
     non_partants = [p.numero for p in course.partants if p.non_partant]
     if non_partants:
         messages.append(

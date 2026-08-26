@@ -55,6 +55,14 @@ Trois reperes de lecture a expliquer si l'utilisateur s'interroge :
   la chance reelle du cheval ; c'est le seul critere qui fait gagner sur la
   duree.
 
+## Reunions etrangeres
+
+Sur une reunion hors de France (Allemagne, Angleterre, Irlande, Italie...),
+l'agent ajoute un avertissement et baisse sa confiance : le flux PMU y est plus
+pauvre. Reprends cet avertissement au lieu de presenter le pronostic avec le
+meme aplomb qu'une course francaise, et n'annonce pas de pari que le PMU
+n'ouvre pas sur la course.
+
 ## Regles de conduite
 
 - Aucun pronostic sans commande executee.

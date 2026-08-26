@@ -1,0 +1,24 @@
+# ATTENTION : donnees d'exemple, saisies a la main pour la demonstration.
+# Ce ne sont PAS les partants reels d'une course du jour.
+# Reunion etrangere : pas de ferrure, pas de chrono, musiques parfois absentes,
+# ce qui est exactement ce que renvoie le flux PMU sur l'Allemagne.
+# code: R1C3
+# libelle: PRIX DE HOPPEGARTEN
+# discipline: PLAT
+# distance: 1600
+# hippodrome: HOPPEGARTEN
+# pays: ALLEMAGNE
+# paris: SIMPLE_GAGNANT,SIMPLE_PLACE,COUPLE_GAGNANT,COUPLE_PLACE,TRIO,MULTI
+numero,nom,musique,driver,entraineur,age,sexe,nombre_courses,nombre_victoires,nombre_places,gains_carriere,gains_annee,handicap_poids,handicap_valeur,place_corde,dernier_ecart_jours,cote,cote_reference
+1,WELTSTAR,2p 1p 3p 2p (25) 1p,A HELFENBEIN,A WOHLER,4,MALES,14,4,7,72000,31000,60.0,38,1,21,3.8,4.5
+2,NORDLICHT,4p 3p 5p 2p (25) 4p,B HAMMER-HANSEN,P SCHIERGEN,5,HONGRES,22,3,9,58000,12000,57.5,34,2,28,9.5,8.5
+3,FEUERTANZ,1p 5p 2p 0p (25) 3p,A PIETSCH,M FIGGE,4,FEMELLES,11,2,4,41000,18000,56.0,33,3,17,7.4,9.0
+4,SILBERPFEIL,,M CADEDDU,H STEINMETZ,3,MALES,2,0,1,6500,6500,55.5,30,4,34,21.0,18.0
+5,DONNERSCHLAG,3p 2p 4p 1p (25) 2p,R PISLARU,A WOHLER,5,MALES,26,5,11,94000,22000,59.0,37,5,14,5.2,4.8
+6,MONDSCHEIN,0p 7p 6p 8p (25) 0p,S MARTINEZ,W HICKST,6,HONGRES,31,2,7,37000,3800,54.0,28,6,45,33.0,29.0
+7,ADLERFLUG,2p 4p 1p 3p (25) 5p,D PORCU,P SCHIERGEN,4,FEMELLES,13,3,6,63000,26000,58.0,36,7,19,6.8,7.5
+8,WINDSTOSS,5p 6p 3p 4p (25) 6p,L HAMMER-HANSEN,M FIGGE,5,MALES,19,1,6,29000,7500,55.0,31,8,26,15.0,16.0
+9,SCHWARZWALD,,Y DURAND,H STEINMETZ,3,FEMELLES,1,0,0,2800,2800,54.5,29,9,62,26.0,22.0
+10,KAISERWALZER,1p 3p 2p 5p (25) 1p,A HELFENBEIN,A WOHLER,6,MALES,28,6,12,112000,19000,58.5,36,10,38,8.2,6.5
+11,ROSENGARTEN,6p 0p 5p 7p (25) 4p,M CADEDDU,W HICKST,5,FEMELLES,24,1,5,31000,5200,53.5,27,11,52,28.0,31.0
+12,STURMVOGEL,4p 1p 3p 2p (25) 3p,R PISLARU,P SCHIERGEN,4,MALES,15,3,7,68000,24000,57.0,35,12,23,7.0,6.0

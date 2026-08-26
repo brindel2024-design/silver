@@ -100,6 +100,7 @@ def _entete(pronostic: Pronostic) -> List[str]:
     titre = " - ".join(x for x in morceaux_titre if x)
     detail = " | ".join(
         x for x in [
+            c.pays.title() if c.est_etrangere else None,
             c.discipline.replace("_", " ").title() if c.discipline else None,
             f"{c.distance} m" if c.distance else None,
             f"{len(c.partants_courants)} partants",

@@ -117,3 +117,36 @@ def test_poids_du_modele_configurable(course_trot):
         (n.cote, n.numero) for n in p.evaluation.notes if n.cote
     )
     assert p.base.numero == cotes[0][1]
+
+
+def test_reunion_etrangere_signalee_et_moins_confiante():
+    from conftest import RACINE
+    from pmu_agent.local import charger_fichier
+
+    allemagne = charger_fichier(RACINE / "exemples" / "R1C3_allemagne.csv")
+    assert allemagne.pays == "ALLEMAGNE" and allemagne.est_etrangere
+
+    p = construire_pronostic(allemagne)
+    assert any("reunion etrangere" in a for a in p.avertissements)
+    assert "Allemagne" in p.scenario
+    assert "Allemagne" in rendre_pronostic(p, "texte")
+
+    # Meme course declaree en France : la confiance remonte.
+    france = charger_fichier(RACINE / "exemples" / "R1C3_allemagne.csv")
+    france.pays = "FRANCE"
+    assert not france.est_etrangere
+    reference = construire_pronostic(france)
+    assert p.confiance < reference.confiance
+    assert not any("reunion etrangere" in a for a in reference.avertissements)
+
+
+def test_paris_restreints_a_l_etranger():
+    from conftest import RACINE
+    from pmu_agent.local import charger_fichier
+
+    # Une reunion allemande n'ouvre pas le Quinte+ : aucun ticket ne doit
+    # proposer un pari indisponible.
+    course = charger_fichier(RACINE / "exemples" / "R1C3_allemagne.csv")
+    p = construire_pronostic(course, budget=50.0)
+    assert {t.pari for t in p.tickets} <= set(course.paris)
+    assert "QUINTE_PLUS" not in {t.pari for t in p.tickets}
