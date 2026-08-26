@@ -15,6 +15,13 @@ Format CSV (une ligne d'en-tete, puis un partant par ligne) :
     numero,nom,musique,cote,gains_carriere,nombre_courses,deferre
     1,IDEAL DU BOURG,1a 2a 3a 1a,4.5,180000,32,D4
 
+Format libre (.txt), pour un copier-coller de programme : un partant par
+ligne, `numero nom [musique] [cote]` dans n'importe quel ordre pour les deux
+derniers.
+
+    1 GAIDAR 1a2a3a 4.5
+    2 HERMES DU CHENE 5a4a0a 12
+
 Format JSON :
 
     {"course": {...}, "partants": [{...}, ...]}
@@ -164,6 +171,54 @@ def _lire_csv(chemin: Path) -> Course:
     return course
 
 
+MUSIQUE_RE = re.compile(r"^(?:\(\d{2,4}\)|(?:\d{1,2}|Dist|Abs|Ret|DAI|DA|NP|[DTARQ])[amphsco])+$", re.I)
+
+
+def _lire_texte(chemin: Path) -> Course:
+    """Lit un copier-coller de programme : `numero nom [musique] [cote]`.
+
+    Volontairement tolerant : c'est le format que l'on tape a la main ou que
+    l'on colle depuis un site. Seul le numero en tete est obligatoire.
+    """
+    entete: Dict[str, Any] = {}
+    partants: List[Dict[str, Any]] = []
+    for brut in chemin.read_text(encoding="utf-8-sig").splitlines():
+        ligne = brut.strip()
+        if not ligne:
+            continue
+        if ligne.startswith("#"):
+            corps = ligne.lstrip("#").strip()
+            if ":" in corps:
+                cle, valeur = corps.split(":", 1)
+                entete[cle] = valeur
+            continue
+        morceaux = [m for m in re.split(r"[\s,;|]+", ligne) if m]
+        if not morceaux or not morceaux[0].rstrip(".").isdigit():
+            raise ErreurSaisie(
+                f"ligne illisible : {ligne!r} (attendu : numero nom [musique] [cote])"
+            )
+        donnees: Dict[str, Any] = {"numero": int(morceaux[0].rstrip("."))}
+        reste = morceaux[1:]
+        # La cote est le dernier nombre decimal de la ligne.
+        if reste and re.fullmatch(r"\d+(?:[.,]\d+)?", reste[-1]):
+            donnees["cote"] = reste.pop()
+        # La musique est le dernier bloc qui ressemble a une musique.
+        for i in range(len(reste) - 1, -1, -1):
+            if MUSIQUE_RE.match(reste[i]):
+                donnees["musique"] = " ".join(reste[i:])
+                reste = reste[:i]
+                break
+        if reste:
+            donnees["nom"] = " ".join(reste)
+        partants.append(donnees)
+
+    if not partants:
+        raise ErreurSaisie(f"{chemin} ne contient aucun partant")
+    course = course_depuis_dict(entete)
+    course.partants = [partant_depuis_dict(p) for p in partants]
+    return course
+
+
 def _lire_json(chemin: Path) -> Course:
     data = json.loads(chemin.read_text(encoding="utf-8"))
     if isinstance(data, list):
@@ -184,7 +239,13 @@ def charger_fichier(chemin: str | Path, entete: Optional[Dict[str, Any]] = None)
     chemin = Path(chemin)
     if not chemin.exists():
         raise ErreurSaisie(f"fichier introuvable : {chemin}")
-    course = _lire_json(chemin) if chemin.suffix.lower() == ".json" else _lire_csv(chemin)
+    suffixe = chemin.suffix.lower()
+    if suffixe == ".json":
+        course = _lire_json(chemin)
+    elif suffixe in {".txt", ".text", ""}:
+        course = _lire_texte(chemin)
+    else:
+        course = _lire_csv(chemin)
 
     if entete:
         remplacement = course_depuis_dict(entete)

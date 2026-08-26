@@ -114,6 +114,17 @@ numero,nom,musique,cote,gains_carriere,nombre_courses,deferre,handicap_distance
 9,JOHNNY DU VIVIER,2a 3a 1a 2a 3a,6.4,196000,22,D4,25
 ```
 
+Pour un simple copier-coller de programme, un fichier `.txt` suffit — un
+partant par ligne, `numero nom [musique] [cote]` :
+
+```
+# code: R2C2
+# discipline: ATTELE
+# distance: 2175
+1 GAIDAR 1a2a3a1a 4.5
+2 HERMES DU CHENE 5a4a0a6a 12
+```
+
 Seuls `numero` et `nom` sont obligatoires ; chaque colonne supplementaire
 alimente un critere de plus. Les metadonnees peuvent aussi passer en options
 (`--code`, `--discipline`, `--distance`, `--hippodrome`). Le format JSON
@@ -261,7 +272,7 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 94 tests, sans acces reseau
+pytest -q          # 97 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les

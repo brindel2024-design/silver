@@ -31,9 +31,11 @@ racine du depot. Pour une demonstration sans reseau :
 `python3 -m pmu_agent.cli --offline --cache-dir fixtures --date 2026-08-26 pronostic R1C4`.
 
 Si l'API est injoignable (reseau ferme, coupure PMU), ne renonce pas et
-n'invente rien : propose la saisie manuelle. Ecris les partants dans un CSV
-(`numero,nom,musique,cote,...`, metadonnees en lignes `# cle: valeur`) puis
-lance `pmu-agent local <fichier>`. Voir `exemples/R3C1_saisie_manuelle.csv`.
+n'invente rien : propose la saisie manuelle. Le plus rapide : ecris ce que l'utilisateur te donne dans un `.txt`, un
+partant par ligne (`numero nom [musique] [cote]`, metadonnees en lignes
+`# cle: valeur`), puis lance `pmu-agent local <fichier.txt>`. Un CSV complet
+(`numero,nom,musique,cote,gains_carriere,...`) alimente plus de criteres.
+Voir `exemples/`.
 
 ## Restituer un pronostic
 

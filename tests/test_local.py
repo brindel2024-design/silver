@@ -116,3 +116,47 @@ def test_cli_local(capsys):
     assert main(["local", str(EXEMPLE), "--budget", "8"]) == 0
     sortie = capsys.readouterr().out
     assert "R3C1" in sortie and "COUP DE COEUR" in sortie
+
+
+def test_format_texte_colle(tmp_path):
+    fichier = tmp_path / "colle.txt"
+    fichier.write_text(
+        "# code: R2C2\n"
+        "# discipline: ATTELE\n"
+        "# distance: 2175\n"
+        "1 GAIDAR 1a2a3a1a 4.5\n"
+        "2. HERMES DU CHENE 5a4a0a6a 12\n"
+        "3 IDYLLE DU VIVIER\n",
+        encoding="utf-8",
+    )
+    course = charger_fichier(fichier)
+    assert course.code == "R2C2" and course.distance == 2175
+    assert [p.numero for p in course.partants] == [1, 2, 3]
+    assert course.partants[1].nom == "HERMES DU CHENE"      # nom en plusieurs mots
+    assert course.partants[1].musique == "5a4a0a6a"
+    assert course.partants[1].cote == 12.0
+    # Ligne minimale : ni musique ni cote.
+    assert course.partants[2].nom == "IDYLLE DU VIVIER"
+    assert course.partants[2].cote is None
+
+
+def test_format_texte_ligne_illisible(tmp_path):
+    fichier = tmp_path / "casse.txt"
+    fichier.write_text("GAIDAR 4.5\n", encoding="utf-8")
+    with pytest.raises(ErreurSaisie):
+        charger_fichier(fichier)
+
+
+def test_pronostic_depuis_un_copier_coller(tmp_path):
+    fichier = tmp_path / "c.txt"
+    fichier.write_text(
+        "# code: R2C2\n# discipline: ATTELE\n# distance: 2175\n"
+        + "".join(
+            f"{i} CHEVAL{i} {'1a2a3a' if i % 2 else '5a6a0a'} {3.0 + i}\n"
+            for i in range(1, 9)
+        ),
+        encoding="utf-8",
+    )
+    course = charger_fichier(fichier)
+    p = construire_pronostic(course)
+    assert p.base is not None and p.tickets
