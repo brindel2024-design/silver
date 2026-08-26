@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..analysis.musique import musique_lisible
 from ..analysis.scoring import Evaluation, NotePartant, evaluer_course, expliquer
@@ -46,6 +46,8 @@ class Pronostic:
     evaluation: Evaluation
     selections: List[Selection]
     coup_de_coeur: Optional[Selection]
+    coeur_de_valeur: bool = False
+    """Vrai quand le coup de coeur est reellement sous-cote par le marche."""
     tickets: List[Ticket] = field(default_factory=list)
     value_bets: List[NotePartant] = field(default_factory=list)
     confiance: float = 0.0
@@ -170,23 +172,40 @@ def _confiance(evaluation: Evaluation, ouverture: float) -> float:
     return round(max(0.0, min(100.0, base)), 1)
 
 
-def _choisir_coup_de_coeur(notes: List[NotePartant]) -> Optional[NotePartant]:
+def _choisir_coup_de_coeur(
+    notes: List[NotePartant],
+) -> Tuple[Optional[NotePartant], bool]:
     """Le cheval que l'on aime plus que le marche.
 
     Ce n'est pas le favori : c'est la meilleure esperance de gain parmi les
     chances reelles, autrement dit un cheval dont la cote paie plus que sa
     probabilite d'arriver.
+
+    Returns:
+        (le cheval, vrai s'il s'agit d'un vrai pari de valeur). Le plus
+        souvent aucun partant n'a d'esperance positive : le prelevement PMU
+        suffit a rendre toute la course perdante. On designe alors le meilleur
+        rapport chance / cote, en le disant clairement.
     """
     candidats = [
         n for n in notes[:8]
         if n.cote and n.ev is not None and n.p_finale >= 0.05 and n.cote >= 3.5
     ]
+    valeur = [n for n in candidats if (n.ev or 0) > 0]
+    if valeur:
+        # Esperance ponderee par la chance : entre deux paris de valeur, on
+        # prefere celui qui a le plus de chances de se realiser.
+        return max(valeur, key=lambda n: (n.ev or 0) * math.sqrt(n.p_finale)), True
     if candidats:
-        return max(candidats, key=lambda n: (n.ev or 0) * math.sqrt(n.p_finale))
+        # Toutes les esperances sont negatives : ponderer par la chance
+        # inverserait le classement. On prend la moins mauvaise, telle quelle.
+        return max(candidats, key=lambda n: n.ev or 0), False
     avec_ecart = [n for n in notes[:6] if n.ecart_marche is not None]
     if avec_ecart:
-        return max(avec_ecart, key=lambda n: n.ecart_marche or 0)
-    return notes[1] if len(notes) > 1 else (notes[0] if notes else None)
+        return max(avec_ecart, key=lambda n: n.ecart_marche or 0), False
+    if len(notes) > 1:
+        return notes[1], False
+    return (notes[0] if notes else None), False
 
 
 def _avertissements(evaluation: Evaluation) -> List[str]:
@@ -239,7 +258,7 @@ def construire_pronostic(
             Selection(note=note, role=role, commentaire=_commentaire_partant(note, course, i))
         )
 
-    coup = _choisir_coup_de_coeur(evaluation.notes)
+    coup, coeur_de_valeur = _choisir_coup_de_coeur(evaluation.notes)
     coup_selection = None
     if coup is not None:
         coup_selection = next(
@@ -252,6 +271,8 @@ def construire_pronostic(
         if n.ev is not None and n.ev >= settings.market.seuil_value and n.p_finale >= 0.04
     ]
 
+    avertissements = _avertissements(evaluation)
+
     tickets = construire_tickets(
         evaluation,
         notes,
@@ -260,15 +281,22 @@ def construire_pronostic(
         budget=budget,
     )
 
+    if not value_bets:
+        avertissements.append(
+            "aucun pari de valeur sur cette course : toutes les cotes paient "
+            "moins que la chance reelle, prelevement PMU compris"
+        )
+
     return Pronostic(
         course=course,
         evaluation=evaluation,
         selections=selections,
         coup_de_coeur=coup_selection,
+        coeur_de_valeur=coeur_de_valeur,
         tickets=tickets,
         value_bets=value_bets,
         confiance=_confiance(evaluation, ouverture),
         ouverture=round(ouverture, 3),
         scenario=_scenario(evaluation, ouverture),
-        avertissements=_avertissements(evaluation),
+        avertissements=avertissements,
     )

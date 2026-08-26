@@ -24,6 +24,7 @@ pmu-agent pronostic R1C3 --format markdown   # version redigee
 pmu-agent quinte                             # le Quinte+ du jour
 pmu-agent journee                            # une ligne de synthese par course
 pmu-agent journee --reunions R1,R2           # filtrer
+pmu-agent local partants.csv                 # course saisie a la main, sans API
 pmu-agent resultats R1C3                     # arrivee et rapports officiels
 pmu-agent resultats R1C3 --controle          # arrivee + auto-evaluation du pronostic
 pmu-agent resultats                          # tous les resultats de la journee
@@ -35,6 +36,9 @@ Options utiles : `--date 2026-08-26`, `--bankroll 200` (calibre les mises),
 papier face au marche), `--offline` (cache local uniquement).
 
 Sans installation : `python3 -m pmu_agent.cli ...` depuis la racine du depot.
+
+Si l'API est injoignable, n'invente aucun partant : propose la saisie manuelle
+(`pmu-agent local <fichier.csv>`, modele dans `exemples/`).
 
 ## Comment repondre
 

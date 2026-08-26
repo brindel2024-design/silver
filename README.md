@@ -55,6 +55,7 @@ pmu-agent pronostic R1C3 --format markdown
 pmu-agent quinte                         # le Quinte+ du jour
 pmu-agent journee                        # une ligne de synthese par course
 pmu-agent journee --reunions R1,R2 --format texte
+pmu-agent local partants.csv             # course saisie a la main, sans API
 pmu-agent resultats R1C3                 # arrivee et rapports officiels
 pmu-agent resultats R1C3 --controle      # arrivee + auto-evaluation du pronostic
 pmu-agent resultats                      # tous les resultats de la journee
@@ -88,6 +89,34 @@ Ces donnees sont synthetiques (`scripts/generer_fixtures.py`) : elles servent a
 verifier la chaine de bout en bout, pas a juger la qualite des pronostics. Le
 modele y trouve des signaux volontairement decorreles des cotes, d'ou des ecarts
 au marche plus grands que dans la realite.
+
+### Saisie manuelle (sans API)
+
+Quand l'API n'est pas joignable — reseau ferme, coupure PMU, programme papier —
+la course peut etre saisie a la main. C'est le meme moteur, seule la source
+change :
+
+```bash
+pmu-agent local exemples/R3C1_saisie_manuelle.csv --budget 10
+```
+
+Le CSV accepte des metadonnees en commentaire et un partant par ligne :
+
+```csv
+# code: R3C1
+# libelle: PRIX DE LA COTE FLEURIE
+# discipline: ATTELE
+# distance: 2850
+# hippodrome: CABOURG
+numero,nom,musique,cote,gains_carriere,nombre_courses,deferre,handicap_distance
+1,JAVA DES MOULINS,2a 1a 3a 1a 2a,3.4,168000,31,D4,0
+9,JOHNNY DU VIVIER,2a 3a 1a 2a 3a,6.4,196000,22,D4,25
+```
+
+Seuls `numero` et `nom` sont obligatoires ; chaque colonne supplementaire
+alimente un critere de plus. Les metadonnees peuvent aussi passer en options
+(`--code`, `--discipline`, `--distance`, `--hippodrome`). Le format JSON
+(`{"course": {...}, "partants": [...]}`) est accepte de la meme facon.
 
 ### En bibliotheque
 
@@ -178,7 +207,11 @@ l'agent ne depasse pas 10 % de la bankroll sur une course et garde les tickets
 les plus efficients.
 
 Le **coup de coeur** n'est pas le favori : c'est le cheval dont la cote paie
-plus que sa chance reelle, parmi les partants qui ont une chance reelle.
+plus que sa chance reelle, parmi les partants qui ont une chance reelle. Le
+plus souvent, aucun partant n'y parvient — le prelevement PMU suffit a rendre
+toute la course perdante en esperance. L'agent le dit alors explicitement et
+designe le meilleur rapport chance / cote, sans le faire passer pour une
+opportunite.
 
 ### 7. La mesure
 
@@ -194,6 +227,7 @@ Un modele non calibre ne peut pas detecter de valeur.
 pmu_agent/
   agent.py            orchestration : programme -> analyse -> pronostic -> resultats
   cli.py              interface en ligne de commande
+  local.py            saisie manuelle d'une course (CSV ou JSON)
   config.py           poids des criteres, parametres de marche et de mise
   models.py           modele de donnees normalise
   normalize.py        JSON turfinfo -> modele interne
@@ -216,14 +250,14 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 82 tests, sans acces reseau
+pytest -q          # 92 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les
 courses non exploitables), la conversion des centimes, la detection de l'unite
 des rapports, le retrait du prelevement, la calibration de la simulation, le
-chiffrage des tickets, le calcul des gains reels et la chaine complete de bout
-en bout sur les fixtures.
+chiffrage des tickets, le calcul des gains reels, la saisie manuelle et la
+chaine complete de bout en bout sur les fixtures.
 
 ## Limites connues
 

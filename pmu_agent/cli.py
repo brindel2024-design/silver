@@ -13,6 +13,8 @@ from .agent import AgentPMU, aujourdhui
 from .api.client import PmuApiError, PmuClient
 from .backtest import backtester, derniers_jours
 from .config import CACHE_DIR, DEFAULT_SETTINGS, Settings
+from .local import ErreurSaisie, charger_fichier
+from .pronostic.engine import construire_pronostic
 from .pronostic.tickets import paris_disponibles
 from .pronostic.render import (
     rendre_pronostic,
@@ -74,6 +76,27 @@ def cmd_pronostic(args: argparse.Namespace) -> int:
         budget=args.budget,
         avec_historique=not args.rapide,
     )
+    print(rendre_pronostic(pronostic, format=args.format))
+    return 0
+
+
+def cmd_local(args: argparse.Namespace) -> int:
+    """Pronostic sur une course saisie a la main (sans API)."""
+    entete = {
+        cle: valeur
+        for cle, valeur in (
+            ("code", args.code),
+            ("libelle", args.libelle),
+            ("discipline", args.discipline),
+            ("distance", args.distance),
+            ("hippodrome", args.hippodrome),
+            ("paris", args.paris),
+        )
+        if valeur
+    }
+    course = charger_fichier(args.fichier, entete)
+    settings = _agent(args).settings
+    pronostic = construire_pronostic(course, settings=settings, budget=args.budget)
     print(rendre_pronostic(pronostic, format=args.format))
     return 0
 
@@ -212,6 +235,21 @@ def construire_parser() -> argparse.ArgumentParser:
     p.add_argument("--rapide", action="store_true", help="sans les performances detaillees")
     p.set_defaults(func=cmd_pronostic)
 
+    p = sous.add_parser(
+        "local",
+        help="pronostic sur une course saisie a la main (CSV ou JSON, sans API)",
+    )
+    p.add_argument("fichier", help="fichier des partants (.csv ou .json)")
+    p.add_argument("--code", help="code de la course, ex : R3C1")
+    p.add_argument("--libelle", help="nom de la course")
+    p.add_argument("--discipline", help="ATTELE, MONTE, PLAT, HAIES, STEEPLE_CHASE, CROSS")
+    p.add_argument("--distance", type=int, help="distance en metres")
+    p.add_argument("--hippodrome")
+    p.add_argument("--paris", help="paris ouverts, separes par des virgules")
+    p.add_argument("--budget", type=float, help="budget maximal de jeu sur la course")
+    p.add_argument("--format", choices=["texte", "markdown", "json", "court"], default="texte")
+    p.set_defaults(func=cmd_local)
+
     p = sous.add_parser("journee", help="pronostics sur toutes les courses de la journee")
     p.add_argument("--format", choices=["court", "texte", "markdown", "json"], default="court")
     p.add_argument("--reunions", help="filtrer, ex : R1,R2")
@@ -259,7 +297,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     try:
         return args.func(args)
-    except PmuApiError as exc:
+    except (PmuApiError, ErreurSaisie) as exc:
         print(f"erreur : {exc}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:

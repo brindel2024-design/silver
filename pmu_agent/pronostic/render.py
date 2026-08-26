@@ -96,7 +96,8 @@ def rendre_pronostic(pronostic: Pronostic, format: str = "texte") -> str:
 
 def _entete(pronostic: Pronostic) -> List[str]:
     c = pronostic.course
-    titre = f"{c.code} - {c.hippodrome} - {_heure(c)} - {c.libelle}"
+    morceaux_titre = [c.code, c.hippodrome, _heure(c) if c.heure_depart else None, c.libelle]
+    titre = " - ".join(x for x in morceaux_titre if x)
     detail = " | ".join(
         x for x in [
             c.discipline.replace("_", " ").title() if c.discipline else None,
@@ -148,6 +149,7 @@ def _pronostic_texte(p: Pronostic) -> str:
         lignes.append(
             f"COUP DE COEUR  {c.numero}. {c.nom}"
             + (f"  (cote {c.cote:.1f})" if c.cote else "")
+            + ("" if p.coeur_de_valeur else "   [meilleur rapport chance/cote, pas un pari de valeur]")
         )
         lignes.append(f"   {p.coup_de_coeur.commentaire}")
         lignes.append("")
@@ -233,6 +235,12 @@ def _pronostic_markdown(p: Pronostic) -> str:
             f"### Coup de coeur : {c.numero}. {c.nom}"
             + (f" (cote {c.cote:.1f})" if c.cote else "")
         )
+        if not p.coeur_de_valeur:
+            lignes.append("")
+            lignes.append(
+                "*Meilleur rapport chance / cote du lot, mais son esperance reste "
+                "negative : aucun pari de valeur sur cette course.*"
+            )
         lignes.append("")
         lignes.append(p.coup_de_coeur.commentaire)
         lignes.append("")
@@ -301,6 +309,7 @@ def pronostic_en_dict(p: Pronostic) -> Dict[str, Any]:
                 "numero": p.coup_de_coeur.numero,
                 "nom": p.coup_de_coeur.nom,
                 "cote": p.coup_de_coeur.note.cote,
+                "pari_de_valeur": p.coeur_de_valeur,
                 "commentaire": p.coup_de_coeur.commentaire,
             }
             if p.coup_de_coeur

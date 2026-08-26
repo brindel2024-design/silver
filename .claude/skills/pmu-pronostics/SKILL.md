@@ -18,6 +18,7 @@ resultat lisible.
 | "le quinte du jour" | `pmu-agent quinte` |
 | "tes pronos sur toutes les courses" | `pmu-agent journee` |
 | "detaille-moi la R2" | `pmu-agent journee --reunions R2 --format texte` |
+| "voici les partants, analyse" | `pmu-agent local partants.csv` |
 | "l'arrivee de la R1C3" | `pmu-agent resultats R1C3` |
 | "tu avais vu juste ?" | `pmu-agent resultats R1C3 --controle` |
 | "ca vaut quoi, ton modele ?" | `pmu-agent backtest --jours 14` |
@@ -29,6 +30,11 @@ Si le paquet n'est pas installe, utilise `python3 -m pmu_agent.cli` depuis la
 racine du depot. Pour une demonstration sans reseau :
 `python3 -m pmu_agent.cli --offline --cache-dir fixtures --date 2026-08-26 pronostic R1C4`.
 
+Si l'API est injoignable (reseau ferme, coupure PMU), ne renonce pas et
+n'invente rien : propose la saisie manuelle. Ecris les partants dans un CSV
+(`numero,nom,musique,cote,...`, metadonnees en lignes `# cle: valeur`) puis
+lance `pmu-agent local <fichier>`. Voir `exemples/R3C1_saisie_manuelle.csv`.
+
 ## Restituer un pronostic
 
 Reprends la sortie de l'agent dans cet ordre, sans rien inventer :
@@ -36,7 +42,8 @@ Reprends la sortie de l'agent dans cet ordre, sans rien inventer :
 1. **Scenario** — le type de course et ce qui va la decider.
 2. **Selection** — base, associes, outsiders, avec cote et probabilite.
 3. **Coup de coeur** — le cheval que le modele aime plus que le marche, avec
-   la raison en une phrase.
+   la raison en une phrase. Quand l'agent le marque « pas un pari de valeur »,
+   dis-le : cela signifie qu'aucune cote de la course ne paie sa chance reelle.
 4. **Jeux conseilles** — combinaison, cout, chance de reussite.
 5. **Avertissements** — cotes absentes, non-partants, donnees partielles.
 

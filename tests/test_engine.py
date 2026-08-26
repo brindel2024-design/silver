@@ -28,6 +28,26 @@ def test_le_coup_de_coeur_est_un_pari_de_valeur(course_trot):
     assert coeur.cote and coeur.cote >= 3.5
     # On l'aime plus que le marche : c'est la definition retenue.
     assert coeur.ev is not None and coeur.ev > 0
+    assert p.coeur_de_valeur is True
+
+
+def test_coup_de_coeur_quand_aucun_pari_n_a_d_esperance_positive(course_trot):
+    # Cotes divisees par trois : plus aucune esperance positive dans la course.
+    for partant in course_trot.partants:
+        if partant.cote:
+            partant.cote = max(1.1, partant.cote / 3.0)
+            partant.cote_reference = partant.cote
+    p = construire_pronostic(course_trot)
+    assert p.coeur_de_valeur is False
+    assert p.value_bets == []
+    assert any("aucun pari de valeur" in a for a in p.avertissements)
+    # La moins mauvaise esperance, sans ponderation qui inverserait le classement.
+    meilleur = max(
+        (n for n in p.evaluation.notes[:8] if n.cote and n.cote >= 3.5 and n.p_finale >= 0.05),
+        key=lambda n: n.ev,
+    )
+    assert p.coup_de_coeur.numero == meilleur.numero
+    assert "pas un pari de valeur" in rendre_pronostic(p, "texte")
 
 
 def test_pronostic_sans_cote(course_trot):
