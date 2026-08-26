@@ -1,0 +1,564 @@
+{
+ "participants": [
+  {
+   "numPmu": 1,
+   "nom": "IDEAL DU BOURG",
+   "age": 4,
+   "sexe": "MALES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "J-M BAZIRE",
+   "entraineur": "AC ROUGET",
+   "musique": "1a 2a 3a 1a 4a (25) 2a 1a",
+   "nombreCourses": 39,
+   "nombreVictoires": 1,
+   "nombrePlaces": 2,
+   "gainsParticipant": {
+    "gainsCarriere": 29300700,
+    "gainsVictoires": 13185300,
+    "gainsPlace": 8790200,
+    "gainsAnneeEnCours": 2032100
+   },
+   "handicapDistance": 0,
+   "deferre": "DEFERRE_POSTERIEURS",
+   "reductionKilometrique": 1133,
+   "nombreJoursDepuisDerniereCourse": 9,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 21.8,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 24.2,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 2,
+   "nom": "IMPERIAL QUESNOT",
+   "age": 9,
+   "sexe": "FEMELLES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "F NIVARD",
+   "entraineur": "JP DUBOIS",
+   "musique": "2a 1a Da 5a 3a (25) 1a 6a",
+   "nombreCourses": 60,
+   "nombreVictoires": 9,
+   "nombrePlaces": 14,
+   "gainsParticipant": {
+    "gainsCarriere": 26938500,
+    "gainsVictoires": 12122300,
+    "gainsPlace": 8081500,
+    "gainsAnneeEnCours": 4445900
+   },
+   "handicapDistance": 0,
+   "deferre": "DEFERRE_POSTERIEURS",
+   "reductionKilometrique": 1123,
+   "nombreJoursDepuisDerniereCourse": 26,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 12.3,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 11.0,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 3,
+   "nom": "ISCHIA DES BOIS",
+   "age": 9,
+   "sexe": "MALES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "E RAFFIN",
+   "entraineur": "F SOULOY",
+   "musique": "3a 4a 2a 0a 1a (25) 3a",
+   "nombreCourses": 60,
+   "nombreVictoires": 8,
+   "nombrePlaces": 9,
+   "gainsParticipant": {
+    "gainsCarriere": 19753000,
+    "gainsVictoires": 8888800,
+    "gainsPlace": 5925900,
+    "gainsAnneeEnCours": 5229900
+   },
+   "handicapDistance": 0,
+   "deferre": null,
+   "reductionKilometrique": 1138,
+   "nombreJoursDepuisDerniereCourse": 120,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 23.5,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 24.7,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 4,
+   "nom": "IVOIRE DE CROUAY",
+   "age": 8,
+   "sexe": "FEMELLES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "A ABRIVARD",
+   "entraineur": "LC ABRIVARD",
+   "musique": "Da 1a 2a 3a Da (25) 4a",
+   "nombreCourses": 31,
+   "nombreVictoires": 1,
+   "nombrePlaces": 8,
+   "gainsParticipant": {
+    "gainsCarriere": 41365500,
+    "gainsVictoires": 18614400,
+    "gainsPlace": 12409600,
+    "gainsAnneeEnCours": 8755700
+   },
+   "handicapDistance": 0,
+   "deferre": null,
+   "reductionKilometrique": 1131,
+   "nombreJoursDepuisDerniereCourse": 9,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 24.8,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 24.3,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 5,
+   "nom": "IGOR DU CHENE",
+   "age": 7,
+   "sexe": "HONGRES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "D THOMAIN",
+   "entraineur": "C FERLAND",
+   "musique": "5a 6a 3a 2a 4a (25) 5a",
+   "nombreCourses": 54,
+   "nombreVictoires": 8,
+   "nombrePlaces": 14,
+   "gainsParticipant": {
+    "gainsCarriere": 10025000,
+    "gainsVictoires": 4511200,
+    "gainsPlace": 3007500,
+    "gainsAnneeEnCours": 2889700
+   },
+   "handicapDistance": 0,
+   "deferre": null,
+   "reductionKilometrique": 1116,
+   "nombreJoursDepuisDerniereCourse": 14,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 23.8,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 25.9,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 6,
+   "nom": "INDIRA DE VANDEL",
+   "age": 7,
+   "sexe": "FEMELLES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "M ABRIVARD",
+   "entraineur": "P ALLAIRE",
+   "musique": "1a 1a 2a 1a 3a (25) 2a",
+   "nombreCourses": 47,
+   "nombreVictoires": 4,
+   "nombrePlaces": 11,
+   "gainsParticipant": {
+    "gainsCarriere": 18980500,
+    "gainsVictoires": 8541200,
+    "gainsPlace": 5694100,
+    "gainsAnneeEnCours": 8474600
+   },
+   "handicapDistance": 0,
+   "deferre": "DEFERRE_POSTERIEURS",
+   "reductionKilometrique": 1157,
+   "nombreJoursDepuisDerniereCourse": 120,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 15.1,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 17.9,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 7,
+   "nom": "IRON MADRIK",
+   "age": 9,
+   "sexe": "MALES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "Y LEBOURGEOIS",
+   "entraineur": "AC ROUGET",
+   "musique": "0a 7a 5a 8a 0a (25) 6a",
+   "nombreCourses": 44,
+   "nombreVictoires": 7,
+   "nombrePlaces": 11,
+   "gainsParticipant": {
+    "gainsCarriere": 33781400,
+    "gainsVictoires": 15201600,
+    "gainsPlace": 10134400,
+    "gainsAnneeEnCours": 7815100
+   },
+   "handicapDistance": 0,
+   "deferre": null,
+   "reductionKilometrique": 1121,
+   "nombreJoursDepuisDerniereCourse": 35,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 12.2,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 12.9,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 8,
+   "nom": "ISATIS DU RIB",
+   "age": 8,
+   "sexe": "HONGRES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "C MARTENS",
+   "entraineur": "JC ROUGET",
+   "musique": "4a 3a 5a 2a 6a (25) 3a",
+   "nombreCourses": 55,
+   "nombreVictoires": 9,
+   "nombrePlaces": 12,
+   "gainsParticipant": {
+    "gainsCarriere": 19604200,
+    "gainsVictoires": 8821800,
+    "gainsPlace": 5881200,
+    "gainsAnneeEnCours": 414400
+   },
+   "handicapDistance": 0,
+   "deferre": null,
+   "reductionKilometrique": 1117,
+   "nombreJoursDepuisDerniereCourse": 9,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 22.9,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 22.6,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 9,
+   "nom": "ILLICO DE BANVILLE",
+   "age": 6,
+   "sexe": "FEMELLES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "B GOETZ",
+   "entraineur": "AC ROUGET",
+   "musique": "2a 5a 4a 3a 0a (25) 7a",
+   "nombreCourses": 63,
+   "nombreVictoires": 8,
+   "nombrePlaces": 17,
+   "gainsParticipant": {
+    "gainsCarriere": 23114400,
+    "gainsVictoires": 10401400,
+    "gainsPlace": 6934300,
+    "gainsAnneeEnCours": 2547200
+   },
+   "handicapDistance": 0,
+   "deferre": "DEFERRE_POSTERIEURS",
+   "reductionKilometrique": 1129,
+   "nombreJoursDepuisDerniereCourse": 48,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 8.4,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 7.2,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 10,
+   "nom": "IMAGE ROYALE",
+   "age": 7,
+   "sexe": "FEMELLES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "G GELORMINI",
+   "entraineur": "C FERLAND",
+   "musique": "6a 0a 8a 4a 5a (25) 0a",
+   "nombreCourses": 63,
+   "nombreVictoires": 9,
+   "nombrePlaces": 15,
+   "gainsParticipant": {
+    "gainsCarriere": 40360600,
+    "gainsVictoires": 18162200,
+    "gainsPlace": 12108100,
+    "gainsAnneeEnCours": 4154500
+   },
+   "handicapDistance": 25,
+   "deferre": "DEFERRE_ANTERIEURS",
+   "reductionKilometrique": 1117,
+   "nombreJoursDepuisDerniereCourse": 35,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 6.9,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 5.9,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 11,
+   "nom": "IRISH FLIGHT",
+   "age": 9,
+   "sexe": "FEMELLES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "P VERCRUYSSE",
+   "entraineur": "S ROGER",
+   "musique": "1m 2a 4a 3a 1a (25) 2m",
+   "nombreCourses": 51,
+   "nombreVictoires": 4,
+   "nombrePlaces": 10,
+   "gainsParticipant": {
+    "gainsCarriere": 22712700,
+    "gainsVictoires": 10220700,
+    "gainsPlace": 6813800,
+    "gainsAnneeEnCours": 7180200
+   },
+   "handicapDistance": 25,
+   "deferre": "DEFERRE_POSTERIEURS",
+   "reductionKilometrique": 1143,
+   "nombreJoursDepuisDerniereCourse": 18,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 24.7,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 26.9,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 12,
+   "nom": "IVANHOE DU PONT",
+   "age": 6,
+   "sexe": "HONGRES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "T LE BELLER",
+   "entraineur": "C FERLAND",
+   "musique": "7a 4a 6a 5a 3a (25) 4a",
+   "nombreCourses": 29,
+   "nombreVictoires": 2,
+   "nombrePlaces": 2,
+   "gainsParticipant": {
+    "gainsCarriere": 33136500,
+    "gainsVictoires": 14911400,
+    "gainsPlace": 9940900,
+    "gainsAnneeEnCours": 8201600
+   },
+   "handicapDistance": 25,
+   "deferre": "DEFERRE_ANTERIEURS_POSTERIEURS",
+   "reductionKilometrique": 1162,
+   "nombreJoursDepuisDerniereCourse": 9,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 23.1,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 20.1,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 13,
+   "nom": "ISLANDE DU DOLLAR",
+   "age": 6,
+   "sexe": "FEMELLES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "NON_PARTANT",
+   "driver": "N BAZIRE",
+   "entraineur": "F HEAD",
+   "musique": "Aa 0a 6a 7a 5a (25) 8a",
+   "nombreCourses": 53,
+   "nombreVictoires": 6,
+   "nombrePlaces": 7,
+   "gainsParticipant": {
+    "gainsCarriere": 24075500,
+    "gainsVictoires": 10833900,
+    "gainsPlace": 7222600,
+    "gainsAnneeEnCours": 1812200
+   },
+   "handicapDistance": 25,
+   "deferre": "DEFERRE_ANTERIEURS_POSTERIEURS",
+   "reductionKilometrique": 1124,
+   "nombreJoursDepuisDerniereCourse": 48,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 5.5,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 5.5,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 14,
+   "nom": "IXIA DE LOUVIERE",
+   "age": 7,
+   "sexe": "HONGRES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "A LAMY",
+   "entraineur": "JP DUBOIS",
+   "musique": "3a 2a 1a 4a 2a (25) 1a",
+   "nombreCourses": 58,
+   "nombreVictoires": 2,
+   "nombrePlaces": 16,
+   "gainsParticipant": {
+    "gainsCarriere": 35536800,
+    "gainsVictoires": 15991500,
+    "gainsPlace": 10661000,
+    "gainsAnneeEnCours": 5971600
+   },
+   "handicapDistance": 25,
+   "deferre": "DEFERRE_ANTERIEURS",
+   "reductionKilometrique": 1159,
+   "nombreJoursDepuisDerniereCourse": 14,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 7.3,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 8.3,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 15,
+   "nom": "ITALO DES CHAMPS",
+   "age": 6,
+   "sexe": "HONGRES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "JLC DERSOIR",
+   "entraineur": "AC ROUGET",
+   "musique": "8a 5a 0a 6a 7a (25) 4a",
+   "nombreCourses": 18,
+   "nombreVictoires": 1,
+   "nombrePlaces": 6,
+   "gainsParticipant": {
+    "gainsCarriere": 16414500,
+    "gainsVictoires": 7386500,
+    "gainsPlace": 4924300,
+    "gainsAnneeEnCours": 7682900
+   },
+   "handicapDistance": 25,
+   "deferre": "DEFERRE_POSTERIEURS",
+   "reductionKilometrique": 1118,
+   "nombreJoursDepuisDerniereCourse": 18,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 14.4,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 13.3,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  },
+  {
+   "numPmu": 16,
+   "nom": "IRIS DU HOULEY",
+   "age": 6,
+   "sexe": "MALES",
+   "race": "TROTTEUR FRANCAIS",
+   "statut": "PARTANT",
+   "driver": "R DERIEUX",
+   "entraineur": "T RAFFEGEAU",
+   "musique": "5a 3a 7a 0a 2a (25) 6a",
+   "nombreCourses": 65,
+   "nombreVictoires": 9,
+   "nombrePlaces": 19,
+   "gainsParticipant": {
+    "gainsCarriere": 13744000,
+    "gainsVictoires": 6184800,
+    "gainsPlace": 4123200,
+    "gainsAnneeEnCours": 8475700
+   },
+   "handicapDistance": 25,
+   "deferre": null,
+   "reductionKilometrique": 1116,
+   "nombreJoursDepuisDerniereCourse": 26,
+   "indicateurInedit": false,
+   "dernierRapportDirect": {
+    "rapport": 25.2,
+    "typeRapport": "DIRECT"
+   },
+   "dernierRapportReference": {
+    "rapport": 23.3,
+    "typeRapport": "REFERENCE"
+   },
+   "engagement": true,
+   "supplement": 0
+  }
+ ]
+}

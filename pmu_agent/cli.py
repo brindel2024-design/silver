@@ -1,0 +1,270 @@
+"""Interface en ligne de commande de l'agent PMU."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import re
+import shutil
+import sys
+from typing import List, Optional, Tuple
+
+from .agent import AgentPMU, aujourdhui
+from .api.client import PmuApiError, PmuClient
+from .backtest import backtester, derniers_jours
+from .config import CACHE_DIR, DEFAULT_SETTINGS, Settings
+from .pronostic.tickets import paris_disponibles
+from .pronostic.render import (
+    rendre_pronostic,
+    rendre_programme,
+    rendre_resultat,
+)
+
+CODE_COURSE = re.compile(r"^R?(\d+)\s*[-/ ]?\s*C?(\d+)$", re.IGNORECASE)
+
+
+def parser_code(code: str) -> Tuple[int, int]:
+    """'R1C3', 'r1c3', '1C3', '1-3' -> (1, 3)."""
+    m = CODE_COURSE.match(code.strip())
+    if not m:
+        raise argparse.ArgumentTypeError(
+            f"code de course invalide : {code!r} (attendu : R1C3)"
+        )
+    return int(m.group(1)), int(m.group(2))
+
+
+def parser_reunions(valeur: Optional[str]) -> Optional[List[int]]:
+    if not valeur:
+        return None
+    return [int(x.strip().lstrip("Rr")) for x in valeur.split(",") if x.strip()]
+
+
+def _agent(args: argparse.Namespace) -> AgentPMU:
+    settings = Settings()
+    if getattr(args, "bankroll", None):
+        settings.staking.bankroll = args.bankroll
+    if getattr(args, "simulations", None):
+        settings.simulations = args.simulations
+    if getattr(args, "poids_modele", None) is not None:
+        settings.market.poids_modele = args.poids_modele
+    client = PmuClient(
+        cache_dir=getattr(args, "cache_dir", None) or CACHE_DIR,
+        offline=getattr(args, "offline", False),
+    )
+    return AgentPMU(client=client, settings=settings)
+
+
+# ------------------------------------------------------------------ commandes
+
+
+def cmd_programme(args: argparse.Namespace) -> int:
+    agent = _agent(args)
+    programme = agent.programme(args.date)
+    print(rendre_programme(programme, format=args.format))
+    return 0
+
+
+def cmd_pronostic(args: argparse.Namespace) -> int:
+    agent = _agent(args)
+    reunion, course = args.course
+    pronostic = agent.pronostic(
+        date=args.date,
+        reunion=reunion,
+        course=course,
+        budget=args.budget,
+        avec_historique=not args.rapide,
+    )
+    print(rendre_pronostic(pronostic, format=args.format))
+    return 0
+
+
+def cmd_journee(args: argparse.Namespace) -> int:
+    agent = _agent(args)
+    pronostics = agent.pronostics_journee(
+        date=args.date,
+        reunions=parser_reunions(args.reunions),
+        budget_par_course=args.budget,
+    )
+    if args.quinte:
+        pronostics = [p for p in pronostics if "QUINTE_PLUS" in paris_disponibles(p.course)]
+    if not pronostics:
+        print("aucune course analysable pour cette journee")
+        return 1
+    if args.format == "court":
+        print(f"PRONOSTICS DU {args.date or aujourdhui()}  ({len(pronostics)} courses)")
+        print("=" * 96)
+        for p in pronostics:
+            print(rendre_pronostic(p, format="court"))
+        return 0
+    if args.format == "json":
+        import json
+        from .pronostic.render import pronostic_en_dict
+
+        print(json.dumps([pronostic_en_dict(p) for p in pronostics], ensure_ascii=False, indent=2))
+        return 0
+    for p in pronostics:
+        print(rendre_pronostic(p, format=args.format))
+        print()
+    return 0
+
+
+def cmd_quinte(args: argparse.Namespace) -> int:
+    agent = _agent(args)
+    course = agent.quinte_du_jour(args.date)
+    if course is None:
+        print("aucun Quinte+ trouve pour cette date")
+        return 1
+    pronostic = agent.pronostic(
+        date=args.date,
+        reunion=course.reunion,
+        course=course.numero,
+        budget=args.budget,
+        avec_historique=not args.rapide,
+    )
+    print(rendre_pronostic(pronostic, format=args.format))
+    return 0
+
+
+def cmd_resultats(args: argparse.Namespace) -> int:
+    agent = _agent(args)
+    if args.course:
+        reunion, course = args.course
+        objet, arrivee = agent.resultat(args.date, reunion, course)
+        pronostic = None
+        if args.controle:
+            pronostic = agent.pronostic(
+                date=args.date, reunion=reunion, course=course, avec_historique=False
+            )
+        print(rendre_resultat(objet, arrivee, format=args.format, pronostic=pronostic))
+        return 0
+
+    sorties = agent.resultats_journee(args.date, parser_reunions(args.reunions))
+    if not sorties:
+        print("aucun resultat disponible pour cette journee")
+        return 1
+    for objet, arrivee in sorties:
+        if args.format == "court":
+            ordre = " - ".join(str(n) for n in arrivee.ordre[:5])
+            print(f"{objet.code:<7} {objet.hippodrome[:16]:<16} arrivee : {ordre}")
+        else:
+            print(rendre_resultat(objet, arrivee, format=args.format))
+    return 0
+
+
+def cmd_backtest(args: argparse.Namespace) -> int:
+    agent = _agent(args)
+    dates = args.dates.split(",") if args.dates else derniers_jours(args.jours, args.date)
+    resultat = backtester(
+        agent,
+        dates,
+        reunions=parser_reunions(args.reunions),
+        quinte_seulement=args.quinte,
+    )
+    print(resultat.resume())
+    return 0 if resultat.courses else 1
+
+
+def cmd_cache(args: argparse.Namespace) -> int:
+    cible = args.cache_dir or CACHE_DIR
+    if args.purger:
+        shutil.rmtree(cible, ignore_errors=True)
+        print(f"cache supprime : {cible}")
+        return 0
+    if not cible.exists():
+        print(f"cache vide ({cible})")
+        return 0
+    fichiers = list(cible.glob("*.json"))
+    taille = sum(f.stat().st_size for f in fichiers) / 1_048_576
+    print(f"{len(fichiers)} fichiers en cache, {taille:.1f} Mo, dans {cible}")
+    return 0
+
+
+# ---------------------------------------------------------------- assemblage
+
+
+def construire_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pmu-agent",
+        description="Analyse et pronostics professionnels sur les courses PMU",
+    )
+    parser.add_argument("--date", help="date au format YYYY-MM-DD (defaut : aujourd'hui)")
+    parser.add_argument("--offline", action="store_true", help="n'utiliser que le cache local")
+    parser.add_argument("--cache-dir", type=lambda p: __import__("pathlib").Path(p))
+    parser.add_argument("--bankroll", type=float, help="capital de jeu, pour le calcul des mises")
+    parser.add_argument("--simulations", type=int, help="nombre de courses simulees (defaut 20000)")
+    parser.add_argument(
+        "--poids-modele",
+        type=float,
+        help="poids du modele face au marche, entre 0 et 1 (defaut 0.35)",
+    )
+    parser.add_argument("-v", "--verbose", action="store_true")
+
+    sous = parser.add_subparsers(dest="commande", required=True)
+
+    p = sous.add_parser("programme", help="programme des courses du jour")
+    p.add_argument("--format", choices=["texte", "json"], default="texte")
+    p.set_defaults(func=cmd_programme)
+
+    p = sous.add_parser("pronostic", help="pronostic complet sur une course")
+    p.add_argument("course", type=parser_code, help="code de la course, ex : R1C3")
+    p.add_argument("--format", choices=["texte", "markdown", "json", "court"], default="texte")
+    p.add_argument("--budget", type=float, help="budget maximal de jeu sur la course")
+    p.add_argument("--rapide", action="store_true", help="sans les performances detaillees")
+    p.set_defaults(func=cmd_pronostic)
+
+    p = sous.add_parser("journee", help="pronostics sur toutes les courses de la journee")
+    p.add_argument("--format", choices=["court", "texte", "markdown", "json"], default="court")
+    p.add_argument("--reunions", help="filtrer, ex : R1,R2")
+    p.add_argument("--budget", type=float, help="budget par course")
+    p.add_argument("--quinte", action="store_true", help="uniquement les supports du Quinte+")
+    p.set_defaults(func=cmd_journee)
+
+    p = sous.add_parser("quinte", help="pronostic sur le Quinte+ du jour")
+    p.add_argument("--format", choices=["texte", "markdown", "json"], default="texte")
+    p.add_argument("--budget", type=float)
+    p.add_argument("--rapide", action="store_true")
+    p.set_defaults(func=cmd_quinte)
+
+    p = sous.add_parser("resultats", help="arrivees et rapports officiels")
+    p.add_argument("course", nargs="?", type=parser_code, help="code de la course, ex : R1C3")
+    p.add_argument("--format", choices=["texte", "json", "court"], default="texte")
+    p.add_argument("--reunions", help="filtrer, ex : R1,R2")
+    p.add_argument(
+        "--controle",
+        action="store_true",
+        help="confronter le pronostic de l'agent a l'arrivee reelle",
+    )
+    p.set_defaults(func=cmd_resultats)
+
+    p = sous.add_parser("backtest", help="mesurer le modele sur des journees passees")
+    p.add_argument("--jours", type=int, default=7, help="nombre de jours a rejouer")
+    p.add_argument("--dates", help="liste de dates ISO separees par des virgules")
+    p.add_argument("--reunions", help="filtrer, ex : R1,R2")
+    p.add_argument("--quinte", action="store_true", help="uniquement les Quinte+")
+    p.set_defaults(func=cmd_backtest)
+
+    p = sous.add_parser("cache", help="etat ou purge du cache local")
+    p.add_argument("--purger", action="store_true")
+    p.set_defaults(func=cmd_cache)
+
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = construire_parser()
+    args = parser.parse_args(argv)
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.WARNING,
+        format="%(levelname)s %(name)s: %(message)s",
+    )
+    try:
+        return args.func(args)
+    except PmuApiError as exc:
+        print(f"erreur : {exc}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

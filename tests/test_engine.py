@@ -1,0 +1,99 @@
+import json
+
+from pmu_agent.pronostic.engine import construire_pronostic
+from pmu_agent.pronostic.render import (
+    pronostic_en_dict,
+    rendre_pronostic,
+    rendre_resultat,
+)
+from pmu_agent.config import Settings
+
+
+def test_pronostic_complet_sur_le_trot(course_trot):
+    p = construire_pronostic(course_trot)
+    assert p.base is not None
+    assert len(p.selections) == 8
+    assert p.coup_de_coeur is not None
+    assert 0 <= p.confiance <= 100
+    assert 0 <= p.ouverture <= 1
+    assert p.tickets, "des jeux doivent etre proposes sur un Quinte+"
+    assert p.budget <= 100 * 0.10 + 1e-9      # budget par defaut : 10 % de la bankroll
+    assert all(s.commentaire for s in p.selections)
+    assert "non-partants exclus" in " ".join(p.avertissements)
+
+
+def test_le_coup_de_coeur_est_un_pari_de_valeur(course_trot):
+    p = construire_pronostic(course_trot)
+    coeur = p.coup_de_coeur.note
+    assert coeur.cote and coeur.cote >= 3.5
+    # On l'aime plus que le marche : c'est la definition retenue.
+    assert coeur.ev is not None and coeur.ev > 0
+
+
+def test_pronostic_sans_cote(course_trot):
+    for partant in course_trot.partants:
+        partant.cote = None
+        partant.cote_reference = None
+    p = construire_pronostic(course_trot)
+    assert p.selections
+    assert any("aucune cote" in a for a in p.avertissements)
+    assert p.confiance > 0
+
+
+def test_petit_champ_signale():
+    from pmu_agent.models import Course, Partant
+
+    course = Course(reunion=1, numero=1, libelle="Prix court", discipline="ATTELE", distance=2000)
+    course.partants = [
+        Partant(numero=i, nom=f"CHEVAL {i}", musique="1a 2a 3a", cote=2.0 + i)
+        for i in range(1, 6)
+    ]
+    p = construire_pronostic(course)
+    assert any("petit champ" in a for a in p.avertissements)
+    assert len(p.selections) == 5
+
+
+def test_rendus_texte_markdown_json(course_trot):
+    p = construire_pronostic(course_trot)
+    texte = rendre_pronostic(p, "texte")
+    assert "SELECTION" in texte and "COUP DE COEUR" in texte and "JEUX CONSEILLES" in texte
+    markdown = rendre_pronostic(p, "markdown")
+    assert markdown.startswith("## ") and "| # | Cheval |" in markdown
+    court = rendre_pronostic(p, "court")
+    assert p.course.code in court and "base" in court
+    data = json.loads(rendre_pronostic(p, "json"))
+    assert data["course"]["code"] == "R1C4"
+    assert len(data["selection"]) == 8
+    assert data["coup_de_coeur"]["numero"] == p.coup_de_coeur.numero
+
+
+def test_dictionnaire_serialisable(course_trot):
+    p = construire_pronostic(course_trot)
+    json.dumps(pronostic_en_dict(p))       # ne doit pas lever
+
+
+def test_controle_apres_arrivee(agent):
+    course, arrivee = agent.resultat("2026-08-26", 1, 4)
+    p = construire_pronostic(course)
+    sortie = rendre_resultat(course, arrivee, "texte", pronostic=p)
+    assert "ARRIVEE" in sortie and "CONTROLE DU PRONOSTIC" in sortie
+    data = json.loads(rendre_resultat(course, arrivee, "json", pronostic=p))
+    controle = data["controle"]
+    assert controle["taille_selection"] == 8
+    assert controle["net"] == round(controle["gains"] - controle["mise"], 2)
+
+
+def test_budget_explicite_respecte(course_trot):
+    p = construire_pronostic(course_trot, budget=5.0)
+    assert p.budget <= 5.0
+
+
+def test_poids_du_modele_configurable(course_trot):
+    marche = Settings()
+    marche.market.poids_modele = 0.0
+    p = construire_pronostic(course_trot, settings=marche)
+    # A poids nul, le classement suit exactement les cotes.
+    cotes = sorted(
+        (n.cote, n.numero) for n in p.evaluation.notes if n.cote
+    )
+    assert p.base.numero == cotes[0][1]

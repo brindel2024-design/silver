@@ -1,0 +1,274 @@
+"""Passage de l'evaluation chiffree au pronostic redige."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+
+from ..analysis.musique import musique_lisible
+from ..analysis.scoring import Evaluation, NotePartant, evaluer_course, expliquer
+from ..config import DEFAULT_SETTINGS, Settings
+from ..models import Course
+from .tickets import Ticket, construire_tickets, cout_total
+
+ROLES = ["base", "association", "association", "chance", "chance", "outsider", "outsider", "tocard"]
+
+LIBELLE_DEFERRE = {
+    "D4": "deferre des quatre pieds",
+    "DA": "deferre des anterieurs",
+    "DP": "deferre des posterieurs",
+    "RA": "referre des anterieurs",
+    "RP": "referre des posterieurs",
+    "PA": "protege des anterieurs",
+    "PP": "protege des posterieurs",
+}
+
+
+@dataclass
+class Selection:
+    note: NotePartant
+    role: str
+    commentaire: str
+
+    @property
+    def numero(self) -> int:
+        return self.note.numero
+
+    @property
+    def nom(self) -> str:
+        return self.note.nom
+
+
+@dataclass
+class Pronostic:
+    course: Course
+    evaluation: Evaluation
+    selections: List[Selection]
+    coup_de_coeur: Optional[Selection]
+    tickets: List[Ticket] = field(default_factory=list)
+    value_bets: List[NotePartant] = field(default_factory=list)
+    confiance: float = 0.0
+    ouverture: float = 0.0
+    scenario: str = ""
+    avertissements: List[str] = field(default_factory=list)
+
+    @property
+    def base(self) -> Optional[Selection]:
+        return self.selections[0] if self.selections else None
+
+    @property
+    def budget(self) -> float:
+        return cout_total(self.tickets)
+
+    def numeros(self) -> List[int]:
+        return [s.numero for s in self.selections]
+
+
+# ---------------------------------------------------------------- redaction
+
+
+def _commentaire_partant(note: NotePartant, course: Course, rang: int) -> str:
+    """Redige le commentaire d'un cheval a partir de ses criteres."""
+    p = note.partant
+    morceaux: List[str] = []
+
+    lisible = musique_lisible(p.musique, profondeur=4)
+    if lisible != "aucune reference":
+        morceaux.append(f"sur ses 4 dernieres sorties : {lisible}")
+    elif p.inedit:
+        morceaux.append("court pour la premiere fois, aucune reference publique")
+
+    explication = expliquer(note)
+    if explication["forts"]:
+        morceaux.append("atouts : " + ", ".join(a.lower() for a in explication["forts"]))
+    if explication["faibles"]:
+        morceaux.append("reserves : " + ", ".join(a.lower() for a in explication["faibles"]))
+
+    if course.est_trot and p.deferre:
+        morceaux.append(LIBELLE_DEFERRE.get(p.deferre, p.deferre))
+    if course.est_trot and p.handicap_distance:
+        morceaux.append(f"rendant {p.handicap_distance} m")
+    if not course.est_trot and p.handicap_poids:
+        morceaux.append(f"{p.handicap_poids:g} kg")
+    if p.dernier_ecart_jours is not None and p.dernier_ecart_jours > 90:
+        morceaux.append(f"rentree apres {p.dernier_ecart_jours} jours")
+
+    if note.tendance in {"baisse", "forte baisse"}:
+        morceaux.append(f"cote en {note.tendance}, le marche le soutient")
+    elif note.tendance in {"hausse", "forte hausse"}:
+        morceaux.append(f"cote en {note.tendance}, argent qui se detourne")
+
+    if note.ev is not None and note.ev > 0.15 and rang > 0:
+        morceaux.append("paye au-dessus de sa vraie valeur")
+
+    return " ; ".join(morceaux) if morceaux else "peu d'elements exploitables"
+
+
+def _entropie_normalisee(probabilites: List[float]) -> float:
+    """0 = un favori ecrasant, 1 = course totalement ouverte."""
+    probs = [p for p in probabilites if p > 0]
+    if len(probs) < 2:
+        return 0.0
+    h = -sum(p * math.log(p) for p in probs)
+    return h / math.log(len(probs))
+
+
+def _scenario(evaluation: Evaluation, ouverture: float) -> str:
+    course = evaluation.course
+    nb = len(course.partants_courants)
+    phrases: List[str] = []
+
+    nature = "trot" if course.est_trot else ("obstacle" if course.est_obstacle else "plat")
+    distance = f"{course.distance} m" if course.distance else "distance inconnue"
+    phrases.append(f"{course.libelle or course.code} : {nb} partants, {nature}, {distance}")
+
+    if course.est_trot:
+        reculs = [p.handicap_distance for p in course.partants_courants if p.handicap_distance]
+        if reculs:
+            phrases.append(
+                f"course a echelonnement ({max(reculs)} m de recul maximum) : "
+                "les chevaux de premiere ligne partent avec un avantage reel"
+            )
+        else:
+            phrases.append("depart groupe : la place au premier tournant pesera lourd")
+        deferres = [p for p in course.partants_courants if p.deferre in {"D4", "DA", "DP"}]
+        if deferres:
+            phrases.append(
+                f"{len(deferres)} chevaux deferres, dont "
+                + ", ".join(str(p.numero) for p in deferres[:6])
+            )
+    else:
+        if course.distance and course.distance <= 1400:
+            phrases.append("parcours de vitesse : la corde et la position d'entree de ligne droite sont determinantes")
+        elif course.distance and course.distance >= 2400:
+            phrases.append("parcours de fond : le rythme et la tenue de distance departageront")
+
+    if ouverture < 0.55:
+        phrases.append("lot desequilibre, un favori se detache nettement")
+    elif ouverture < 0.80:
+        phrases.append("course lisible autour d'un noyau de trois a quatre chevaux")
+    else:
+        phrases.append("course tres ouverte : privilegier les paris de champ aux paris secs")
+
+    return ". ".join(phrases) + "."
+
+
+def _confiance(evaluation: Evaluation, ouverture: float) -> float:
+    """Indice de confiance 0-100 sur le pronostic lui-meme.
+
+    Il baisse quand la course est ouverte, quand les donnees manquent, et
+    quand le marche n'est pas encore forme (pas de cotes).
+    """
+    if not evaluation.notes:
+        return 0.0
+    top = evaluation.notes[0].p_finale
+    couverture = sum(n.couverture for n in evaluation.notes) / len(evaluation.notes)
+    base = 100.0 * (0.55 * min(top / 0.35, 1.0) + 0.25 * (1.0 - ouverture) + 0.20 * couverture)
+    if not evaluation.a_des_cotes:
+        base *= 0.80        # sans marche, le pronostic est plus fragile
+    return round(max(0.0, min(100.0, base)), 1)
+
+
+def _choisir_coup_de_coeur(notes: List[NotePartant]) -> Optional[NotePartant]:
+    """Le cheval que l'on aime plus que le marche.
+
+    Ce n'est pas le favori : c'est la meilleure esperance de gain parmi les
+    chances reelles, autrement dit un cheval dont la cote paie plus que sa
+    probabilite d'arriver.
+    """
+    candidats = [
+        n for n in notes[:8]
+        if n.cote and n.ev is not None and n.p_finale >= 0.05 and n.cote >= 3.5
+    ]
+    if candidats:
+        return max(candidats, key=lambda n: (n.ev or 0) * math.sqrt(n.p_finale))
+    avec_ecart = [n for n in notes[:6] if n.ecart_marche is not None]
+    if avec_ecart:
+        return max(avec_ecart, key=lambda n: n.ecart_marche or 0)
+    return notes[1] if len(notes) > 1 else (notes[0] if notes else None)
+
+
+def _avertissements(evaluation: Evaluation) -> List[str]:
+    messages: List[str] = []
+    course = evaluation.course
+    nb = len(course.partants_courants)
+    if nb < 6:
+        messages.append(f"petit champ ({nb} partants) : les rapports seront faibles")
+    if not evaluation.a_des_cotes:
+        messages.append(
+            "aucune cote disponible : pronostic etabli sur le papier seul, "
+            "a reverifier apres formation du marche"
+        )
+    manquants = [k for k, v in evaluation.couverture.items() if v < 0.25]
+    if len(manquants) >= 5:
+        messages.append(
+            "donnees partielles sur cette course (" + ", ".join(manquants[:5]) + ")"
+        )
+    non_partants = [p.numero for p in course.partants if p.non_partant]
+    if non_partants:
+        messages.append(
+            "non-partants exclus du calcul : " + ", ".join(str(n) for n in non_partants)
+        )
+    return messages
+
+
+def construire_pronostic(
+    course: Course,
+    settings: Optional[Settings] = None,
+    historiques: Optional[Dict[int, List[Dict[str, Any]]]] = None,
+    taille_selection: int = 8,
+    budget: Optional[float] = None,
+    evaluation: Optional[Evaluation] = None,
+) -> Pronostic:
+    """Analyse complete d'une course et pronostic pret a jouer."""
+    settings = settings or DEFAULT_SETTINGS
+    evaluation = evaluation or evaluer_course(course, settings=settings, historiques=historiques)
+    if budget is None:
+        budget = round(settings.staking.bankroll * settings.staking.budget_course_pct, 2)
+
+    notes = evaluation.notes[: min(taille_selection, len(evaluation.notes))]
+    ouverture = _entropie_normalisee([n.p_finale for n in evaluation.notes])
+
+    selections: List[Selection] = []
+    for i, note in enumerate(notes):
+        role = ROLES[i] if i < len(ROLES) else "outsider"
+        if note.cote and note.cote >= 20 and role not in {"base"}:
+            role = "tocard"
+        selections.append(
+            Selection(note=note, role=role, commentaire=_commentaire_partant(note, course, i))
+        )
+
+    coup = _choisir_coup_de_coeur(evaluation.notes)
+    coup_selection = None
+    if coup is not None:
+        coup_selection = next(
+            (s for s in selections if s.numero == coup.numero),
+            Selection(note=coup, role="coup de coeur", commentaire=_commentaire_partant(coup, course, 1)),
+        )
+
+    value_bets = [
+        n for n in evaluation.notes
+        if n.ev is not None and n.ev >= settings.market.seuil_value and n.p_finale >= 0.04
+    ]
+
+    tickets = construire_tickets(
+        evaluation,
+        notes,
+        coup_de_coeur=coup,
+        staking=settings.staking,
+        budget=budget,
+    )
+
+    return Pronostic(
+        course=course,
+        evaluation=evaluation,
+        selections=selections,
+        coup_de_coeur=coup_selection,
+        tickets=tickets,
+        value_bets=value_bets,
+        confiance=_confiance(evaluation, ouverture),
+        ouverture=round(ouverture, 3),
+        scenario=_scenario(evaluation, ouverture),
+        avertissements=_avertissements(evaluation),
+    )

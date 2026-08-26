@@ -1,0 +1,57 @@
+---
+name: pmu-pronostics
+description: Analyser les courses hippiques PMU et produire des pronostics professionnels (selection, coup de coeur, jeux conseilles) ou restituer les arrivees et les rapports. A utiliser quand l'utilisateur parle de PMU, de courses, de turf, de quinte, de trot, de galop, d'un code de course (R1C3), d'un pronostic, d'une arrivee ou de rapports.
+---
+
+# Pronostics et resultats PMU
+
+Cette competence s'appuie sur le paquet `pmu_agent` de ce depot. Le calcul est
+fait par l'agent ; ton travail est de choisir la bonne commande et de rendre le
+resultat lisible.
+
+## Choisir la commande
+
+| Demande de l'utilisateur | Commande |
+|---|---|
+| "le programme d'aujourd'hui" | `pmu-agent programme` |
+| "pronostic sur la R1C3" | `pmu-agent pronostic R1C3` |
+| "le quinte du jour" | `pmu-agent quinte` |
+| "tes pronos sur toutes les courses" | `pmu-agent journee` |
+| "detaille-moi la R2" | `pmu-agent journee --reunions R2 --format texte` |
+| "l'arrivee de la R1C3" | `pmu-agent resultats R1C3` |
+| "tu avais vu juste ?" | `pmu-agent resultats R1C3 --controle` |
+| "ca vaut quoi, ton modele ?" | `pmu-agent backtest --jours 14` |
+
+Une date se passe en option globale, avant la sous-commande :
+`pmu-agent --date 2026-08-26 pronostic R1C3`.
+
+Si le paquet n'est pas installe, utilise `python3 -m pmu_agent.cli` depuis la
+racine du depot. Pour une demonstration sans reseau :
+`python3 -m pmu_agent.cli --offline --cache-dir fixtures --date 2026-08-26 pronostic R1C4`.
+
+## Restituer un pronostic
+
+Reprends la sortie de l'agent dans cet ordre, sans rien inventer :
+
+1. **Scenario** — le type de course et ce qui va la decider.
+2. **Selection** — base, associes, outsiders, avec cote et probabilite.
+3. **Coup de coeur** — le cheval que le modele aime plus que le marche, avec
+   la raison en une phrase.
+4. **Jeux conseilles** — combinaison, cout, chance de reussite.
+5. **Avertissements** — cotes absentes, non-partants, donnees partielles.
+
+Trois reperes de lecture a expliquer si l'utilisateur s'interroge :
+
+- **Papier** : la note du modele (forme, gains, engagement, ferrure...).
+- **Marche** : ce que disent les cotes, prelevement PMU retire.
+- **EV** : l'esperance par euro mise. +20 % signifie que la cote paie plus que
+  la chance reelle du cheval ; c'est le seul critere qui fait gagner sur la
+  duree.
+
+## Regles de conduite
+
+- Aucun pronostic sans commande executee.
+- Jamais de garantie de gain ; un favori bat rarement plus d'une fois sur trois.
+- Respecter le budget annonce par l'utilisateur (`--budget`, `--bankroll`) et ne
+  jamais proposer de remiser pour se refaire.
+- Mentionner le 09 74 75 13 13 (Joueurs Info Service) si le jeu semble deraper.

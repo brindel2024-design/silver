@@ -1,0 +1,200 @@
+{
+ "programme": {
+  "date": 1787702400000,
+  "reunions": [
+   {
+    "numOfficiel": 1,
+    "hippodrome": {
+     "libelleCourt": "VINCENNES",
+     "libelleLong": "HIPPODROME DE VINCENNES",
+     "code": "VIN"
+    },
+    "pays": {
+     "code": "FRA",
+     "libelle": "FRANCE"
+    },
+    "nature": "DIURNE",
+    "specialite": "TROT",
+    "courses": [
+     {
+      "numReunion": 1,
+      "numOrdre": 1,
+      "libelle": "PRIX DE CHATILLON",
+      "libelleCourt": "P. CHATILLON",
+      "discipline": "ATTELE",
+      "specialite": "ATTELE",
+      "distance": 2175,
+      "distanceUnit": "METRE",
+      "nombreDeclaresPartants": 14,
+      "heureDepart": 1787746800000,
+      "montantPrix": 42000,
+      "categorieParticularite": "COURSE_D",
+      "conditions": "Pour 5 a 8 ans n'ayant pas gagne 90.000",
+      "paris": [
+       {
+        "typePari": "E_SIMPLE_GAGNANT"
+       },
+       {
+        "typePari": "E_SIMPLE_PLACE"
+       },
+       {
+        "typePari": "E_COUPLE_GAGNANT"
+       },
+       {
+        "typePari": "E_COUPLE_PLACE"
+       },
+       {
+        "typePari": "E_TRIO"
+       },
+       {
+        "typePari": "E_DEUX_SUR_QUATRE"
+       },
+       {
+        "typePari": "E_MULTI"
+       }
+      ],
+      "categorieStatut": "FIN_COURSE",
+      "ordreArrivee": [
+       [
+        4
+       ],
+       [
+        9
+       ],
+       [
+        2
+       ],
+       [
+        11
+       ],
+       [
+        7
+       ]
+      ]
+     },
+     {
+      "numReunion": 1,
+      "numOrdre": 4,
+      "libelle": "PRIX DE L'ETOILE",
+      "libelleCourt": "P. ETOILE",
+      "discipline": "ATTELE",
+      "specialite": "ATTELE",
+      "distance": 2700,
+      "distanceUnit": "METRE",
+      "nombreDeclaresPartants": 16,
+      "heureDepart": 1787757300000,
+      "montantPrix": 120000,
+      "categorieParticularite": "COURSE_B",
+      "conditions": "Pour 6 a 10 ans ayant gagne au moins 100.000",
+      "paris": [
+       {
+        "typePari": "E_SIMPLE_GAGNANT"
+       },
+       {
+        "typePari": "E_SIMPLE_PLACE"
+       },
+       {
+        "typePari": "E_COUPLE_GAGNANT"
+       },
+       {
+        "typePari": "E_COUPLE_PLACE"
+       },
+       {
+        "typePari": "E_TRIO"
+       },
+       {
+        "typePari": "E_TIERCE"
+       },
+       {
+        "typePari": "E_QUARTE_PLUS"
+       },
+       {
+        "typePari": "E_QUINTE_PLUS"
+       },
+       {
+        "typePari": "E_DEUX_SUR_QUATRE"
+       },
+       {
+        "typePari": "E_MULTI"
+       }
+      ],
+      "categorieStatut": "ARRIVEE_DEFINITIVE",
+      "ordreArrivee": [
+       [
+        7
+       ],
+       [
+        3
+       ],
+       [
+        12
+       ],
+       [
+        1
+       ],
+       [
+        9
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "numOfficiel": 2,
+    "hippodrome": {
+     "libelleCourt": "DEAUVILLE",
+     "libelleLong": "HIPPODROME DE DEAUVILLE",
+     "code": "DEA"
+    },
+    "pays": {
+     "code": "FRA",
+     "libelle": "FRANCE"
+    },
+    "nature": "DIURNE",
+    "specialite": "GALOP",
+    "courses": [
+     {
+      "numReunion": 2,
+      "numOrdre": 3,
+      "libelle": "PRIX DE LA TOUQUES",
+      "libelleCourt": "P. TOUQUES",
+      "discipline": "PLAT",
+      "specialite": "PLAT",
+      "distance": 1600,
+      "distanceUnit": "METRE",
+      "nombreDeclaresPartants": 14,
+      "heureDepart": 1787754900000,
+      "montantPrix": 52000,
+      "categorieParticularite": "HANDICAP",
+      "corde": "CORDE_DROITE",
+      "conditions": "Handicap divise - Reference +21",
+      "paris": [
+       {
+        "typePari": "E_SIMPLE_GAGNANT"
+       },
+       {
+        "typePari": "E_SIMPLE_PLACE"
+       },
+       {
+        "typePari": "E_COUPLE_GAGNANT"
+       },
+       {
+        "typePari": "E_COUPLE_PLACE"
+       },
+       {
+        "typePari": "E_TRIO"
+       },
+       {
+        "typePari": "E_DEUX_SUR_QUATRE"
+       },
+       {
+        "typePari": "E_MULTI"
+       }
+      ],
+      "categorieStatut": "PROGRAMMEE"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,252 @@
+# pmu-agent
+
+Agent d'analyse et de pronostics sur les courses hippiques PMU.
+
+Il recupere le programme officiel, note chaque partant sur douze criteres de
+handicapage, confronte cette note au marche des cotes, simule vingt mille fois
+l'arrivee, puis en tire une selection, un coup de coeur et des jeux chiffres.
+Apres la course, il va chercher l'arrivee et les rapports, et confronte son
+propre pronostic au resultat.
+
+```
+$ pmu-agent pronostic R1C4
+
+==============================================================================
+R1C4 - VINCENNES - 15:15 - PRIX DE L'ETOILE
+Attele | 2700 m | 15 partants | 120 000 EUR
+==============================================================================
+
+SCENARIO   15 partants, trot, 2700 m. Course a echelonnement (25 m de recul
+           maximum) : les chevaux de premiere ligne partent avec un avantage
+           reel. 10 chevaux deferres. Course tres ouverte : privilegier les
+           paris de champ aux paris secs.
+CONFIANCE  37/100
+
+SELECTION  (classee par chance reelle : papier + marche)
+  #   Cheval                 Role    Papier Marche  Gagn.  Place   Cote      EV
+  ------------------------------------------------------------------------------
+  9   ILLICO DE BANVILLE     BASE      50.2  18.3%  12.6%  35.1%    5.4    -32%
+  8   ISATIS DU RIB          ASSOC     75.6   8.5%   9.5%  28.3%   11.1     +5%
+  6   INDIRA DE VANDEL       ASSOC     95.0   5.5%   8.4%  24.6%   16.8    +41%
+  ...
+
+COUP DE COEUR  6. INDIRA DE VANDEL  (cote 16.8)
+   sur ses 4 dernieres sorties : 1er, 1er, 2e, 1er ; atouts : forme, gains
+   moyens par course, regularite ; deferre des quatre pieds ; paye au-dessus
+   de sa vraie valeur
+```
+
+## Installation
+
+```bash
+git clone <ce depot> && cd silver
+pip install -e .          # installe la commande pmu-agent
+```
+
+Une seule dependance : `requests`. Sans installation, tout fonctionne avec
+`python3 -m pmu_agent.cli ...` depuis la racine du depot.
+
+## Utilisation
+
+```bash
+pmu-agent programme                      # reunions et courses du jour
+pmu-agent pronostic R1C3                 # analyse complete d'une course
+pmu-agent pronostic R1C3 --format markdown
+pmu-agent quinte                         # le Quinte+ du jour
+pmu-agent journee                        # une ligne de synthese par course
+pmu-agent journee --reunions R1,R2 --format texte
+pmu-agent resultats R1C3                 # arrivee et rapports officiels
+pmu-agent resultats R1C3 --controle      # arrivee + auto-evaluation du pronostic
+pmu-agent resultats                      # tous les resultats de la journee
+pmu-agent backtest --jours 14            # mesurer le modele sur le passe
+```
+
+Options globales, a placer **avant** la sous-commande :
+
+| Option | Effet |
+|---|---|
+| `--date 2026-08-26` | analyser une autre journee (defaut : aujourd'hui) |
+| `--bankroll 200` | capital de jeu ; calibre les mises et le budget par course |
+| `--poids-modele 0.5` | poids du papier face au marche (defaut 0.35) |
+| `--simulations 50000` | precision de la simulation (defaut 20 000) |
+| `--offline` | n'utiliser que le cache local, sans reseau |
+| `--cache-dir DIR` | emplacement du cache (defaut `~/.cache/pmu-agent`) |
+
+Options de course : `--budget 10` (plafond de jeu sur la course), `--rapide`
+(sans les performances detaillees, plus rapide sur une journee entiere).
+
+### Demonstration sans reseau
+
+Le depot embarque une journee de demonstration complete :
+
+```bash
+python3 -m pmu_agent.cli --offline --cache-dir fixtures --date 2026-08-26 pronostic R1C4
+python3 -m pmu_agent.cli --offline --cache-dir fixtures --date 2026-08-26 resultats R1C4 --controle
+```
+
+Ces donnees sont synthetiques (`scripts/generer_fixtures.py`) : elles servent a
+verifier la chaine de bout en bout, pas a juger la qualite des pronostics. Le
+modele y trouve des signaux volontairement decorreles des cotes, d'ou des ecarts
+au marche plus grands que dans la realite.
+
+### En bibliotheque
+
+```python
+from pmu_agent import AgentPMU
+
+agent = AgentPMU()
+p = agent.pronostic("2026-08-26", reunion=1, course=4, budget=15)
+
+print(p.base.nom, p.confiance)
+print(p.coup_de_coeur.numero, p.coup_de_coeur.commentaire)
+for ticket in p.tickets:
+    print(ticket.nom, ticket.libelle, ticket.cout, ticket.probabilite)
+```
+
+### Dans Claude Code
+
+Le depot fournit un sous-agent (`.claude/agents/pmu.md`) et une competence
+(`.claude/skills/pmu-pronostics/SKILL.md`). Il suffit de demander en francais :
+« pronostic sur la R1C3 », « le quinte du jour », « l'arrivee de la R2C4 »,
+« sur quoi je joue aujourd'hui ? ». L'agent lance les commandes et restitue la
+selection, le coup de coeur et les jeux.
+
+## Methode
+
+### 1. Les donnees
+
+Source : l'API publique `turfinfo` qui alimente pmu.fr — programme, partants,
+musiques, gains, ferrure, cotes en direct, arrivees, rapports definitifs.
+Tout est mis en cache sur disque : une journee complete peut etre rejouee hors
+ligne, et l'analyse d'un programme de cent courses ne martele pas l'API.
+
+### 2. La note de papier (douze criteres)
+
+| Critere | Ce qu'il mesure |
+|---|---|
+| Forme | musique ponderee par recence, discipline du jour privilegiee |
+| Regularite | taux de places, recent et sur la carriere |
+| Gains moyens | gains carriere rapportes au nombre de courses |
+| Gains de l'annee | forme longue de la saison |
+| Reussite discipline | part des sorties reussies en attele / monte / plat / obstacle |
+| Aptitude distance | reussite sur des distances comparables (+/- 12 %) |
+| Engagement | recul au trot, poids et valeur en handicap, corde sur les parcours courts |
+| Ferrure | deferrage : le signal d'intention le plus lisible au trot |
+| Fraicheur | jours depuis la derniere sortie, fenetre optimale 14-40 jours |
+| Entourage | statistiques driver / jockey et entraineur |
+| Vitesse | reduction kilometrique |
+| Experience | nombre de courses, penalise les inedits |
+
+Chaque critere est ramene a un z-score **sur le champ de partants de la course**
+— on ne compare jamais un trotteur de province a un cheval de Vincennes, mais
+chaque cheval a ses adversaires du jour. Un critere absent est exclu du calcul
+*et* de la normalisation : un cheval n'est jamais penalise par un trou de donnee.
+
+### 3. Le marche
+
+La somme des `1/cote` depasse toujours 1 : c'est le prelevement PMU. Il est
+retire par la methode de puissance `p ∝ (1/cote)^tau` avec `tau = 1.06`, qui
+corrige au passage le biais favori/tocard (les grosses cotes sont
+structurellement surjouees).
+
+### 4. Le melange
+
+Papier et marche sont combines en pool log-lineaire :
+`p ∝ p_papier^w × p_marche^(1-w)`, avec `w = 0.35` par defaut. Le marche PMU
+est efficient : il reste la meilleure source unique, le modele sert a reperer
+les ecarts, pas a le remplacer. `--poids-modele` permet de deplacer le curseur,
+et `backtest` de verifier ou il doit se trouver.
+
+### 5. La simulation
+
+Vingt mille arrivees completes sont tirees selon un modele de Plackett-Luce
+(astuce de Gumbel : `log(p) + bruit de Gumbel`, puis tri). C'est ce qui donne
+les probabilites de place, de couple, de trio, de quinte — sans l'hypothese
+d'independance qui fausse les approximations classiques. Chaque ticket est
+ensuite evalue sur ces memes tirages : sa « chance » est la part des
+simulations ou il est gagnant, combinaisons multiples comprises.
+
+### 6. Les jeux
+
+L'agent propose une batterie coherente : simple gagnant seulement quand
+l'esperance est positive (mise en Kelly fractionnaire, plafonnee a 5 % de la
+bankroll), simple place, couple place sur le noyau dur, trio a base, champs
+reduits en Tierce / Quarte+ / Quinte+, 2 sur 4 et Multi sur les grands champs.
+Chaque ticket affiche son **seuil de rentabilite** : le rapport minimal
+au-dessous duquel il perd de l'argent a long terme. A defaut de `--budget`,
+l'agent ne depasse pas 10 % de la bankroll sur une course et garde les tickets
+les plus efficients.
+
+Le **coup de coeur** n'est pas le favori : c'est le cheval dont la cote paie
+plus que sa chance reelle, parmi les partants qui ont une chance reelle.
+
+### 7. La mesure
+
+`pmu-agent backtest` rejoue des journees terminees et donne trois choses : la
+reussite brute (base gagnante, base placee, selection dans les cinq), le
+rendement (mises contre gains reels, ticket par ticket) et surtout la
+**calibration** — quand le modele annonce 20 %, cela arrive-t-il 20 % du temps ?
+Un modele non calibre ne peut pas detecter de valeur.
+
+## Architecture
+
+```
+pmu_agent/
+  agent.py            orchestration : programme -> analyse -> pronostic -> resultats
+  cli.py              interface en ligne de commande
+  config.py           poids des criteres, parametres de marche et de mise
+  models.py           modele de donnees normalise
+  normalize.py        JSON turfinfo -> modele interne
+  api/client.py       client HTTP, cache disque, retries
+  analysis/
+    musique.py        lecture des musiques (1a 2a Da 3a ...)
+    features.py       les douze criteres de handicapage
+    market.py         cotes -> probabilites, esperance, Kelly
+    scoring.py        z-scores, notes, probabilites, melange
+    simulate.py       simulation Plackett-Luce
+  pronostic/
+    engine.py         selection, roles, coup de coeur, scenario, confiance
+    tickets.py        construction et chiffrage des jeux
+    verification.py   confrontation des tickets a l'arrivee reelle
+    render.py         rendus texte, markdown, json
+  backtest.py         mesure du modele sur le passe
+```
+
+## Tests
+
+```bash
+pip install pytest
+pytest -q          # 82 tests, sans acces reseau
+```
+
+La suite couvre la lecture des musiques (y compris les tokens colles et les
+courses non exploitables), la conversion des centimes, la detection de l'unite
+des rapports, le retrait du prelevement, la calibration de la simulation, le
+chiffrage des tickets, le calcul des gains reels et la chaine complete de bout
+en bout sur les fixtures.
+
+## Limites connues
+
+- L'API turfinfo est publique mais non documentee : ses champs peuvent changer
+  sans preavis. Le code degrade proprement (critere absent = critere neutralise)
+  plutot que de s'arreter.
+- Les statistiques de driver et d'entraineur ne sont pas exposees par l'API :
+  le critere « entourage » n'est actif que si vous alimentez `taux_driver` et
+  `taux_entraineur` vous-meme.
+- Le scenario de course est deduit des conditions (recul, distance, deferrage,
+  ouverture du lot), pas d'un modele de train de course : l'agent ne sait pas
+  qui prendra la tete.
+- Aucun modele ne bat le prelevement PMU sur la duree par la seule qualite du
+  pronostic. Le seul avantage exploitable est la **valeur** : jouer quand la
+  cote paie plus que la chance reelle. C'est ce que l'agent cherche, et c'est
+  ce que le backtest doit confirmer avant d'engager un euro.
+
+## Jeu responsable
+
+Cet outil produit une analyse statistique a titre informatif. Il ne garantit
+aucun gain : sur une course, le favori du marche l'emporte environ une fois sur
+trois. Ne jouez que de l'argent que vous pouvez perdre, ne remisez jamais pour
+vous refaire, et fixez votre budget avant de regarder les cotes.
+
+Le jeu est interdit aux mineurs. Besoin d'aide : **Joueurs Info Service,
+09 74 75 13 13** (appel non surtaxe, 8h-2h, 7j/7).
