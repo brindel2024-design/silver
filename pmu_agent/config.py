@@ -70,6 +70,14 @@ class MarketParams:
     seuil_value: float = 0.12
     """Esperance minimale (EV par euro mise) pour signaler un pari de valeur."""
 
+    couverture_min_valeur: float = 0.40
+    """Part minimale de criteres renseignes pour qu'un cheval soit eligible a
+    un pari de valeur ou au coup de coeur.
+
+    Un cheval sans musique ni gains exploitables recoit une note neutre : le
+    modele ne l'aime pas, il l'ignore. Prendre cette neutralite pour un
+    avantage sur le marche revient a parier sur son propre trou de donnee."""
+
 
 @dataclass
 class StakingParams:

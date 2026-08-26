@@ -99,6 +99,7 @@ change :
 ```bash
 pmu-agent local exemples/R3C1_saisie_manuelle.csv --budget 10
 pmu-agent local exemples/R1C3_allemagne.csv          # reunion etrangere
+pmu-agent local exemples/R2C2_vincennes_2ans.csv     # releve depuis PMU Play
 ```
 
 Le CSV accepte des metadonnees en commentaire et un partant par ligne :
@@ -218,6 +219,12 @@ au-dessous duquel il perd de l'argent a long terme. A defaut de `--budget`,
 l'agent ne depasse pas 10 % de la bankroll sur une course et garde les tickets
 les plus efficients.
 
+Un cheval dont on ignore tout recoit une note neutre : le modele ne l'aime pas,
+il ne le connait pas. Prendre cette neutralite pour un avantage sur le marche
+reviendrait a parier sur son propre trou de donnee — c'est pourquoi un partant
+dont moins de 40 % des criteres sont renseignes ne peut etre ni un pari de
+valeur, ni le coup de coeur, et que son commentaire le dit.
+
 Le **coup de coeur** n'est pas le favori : c'est le cheval dont la cote paie
 plus que sa chance reelle, parmi les partants qui ont une chance reelle. Le
 plus souvent, aucun partant n'y parvient — le prelevement PMU suffit a rendre
@@ -272,7 +279,7 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 97 tests, sans acces reseau
+pytest -q          # 99 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les

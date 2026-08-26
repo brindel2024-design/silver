@@ -101,10 +101,25 @@ def _commentaire_partant(note: NotePartant, course: Course, rang: int) -> str:
     elif note.tendance in {"hausse", "forte hausse"}:
         morceaux.append(f"cote en {note.tendance}, argent qui se detourne")
 
-    if note.ev is not None and note.ev > 0.15 and rang > 0:
+    # Une esperance flatteuse sur un cheval dont on ignore tout ne dit rien de
+    # sa valeur : elle mesure notre trou de donnee, pas un avantage.
+    if (
+        note.ev is not None
+        and note.ev > 0.15
+        and rang > 0
+        and note.couverture >= 0.40
+    ):
         morceaux.append("paye au-dessus de sa vraie valeur")
 
-    return " ; ".join(morceaux) if morceaux else "peu d'elements exploitables"
+    if not morceaux:
+        return (
+            "aucune reference exploitable : ni musique lisible, ni gains "
+            "rapportables a un nombre de courses ; le modele ne peut ni le "
+            "retenir ni l'ecarter"
+        )
+    if note.couverture < 0.25:
+        morceaux.append("donnees tres partielles, note peu fiable")
+    return " ; ".join(morceaux)
 
 
 def _entropie_normalisee(probabilites: List[float]) -> float:
@@ -181,6 +196,8 @@ def _confiance(evaluation: Evaluation, ouverture: float) -> float:
 
 def _choisir_coup_de_coeur(
     notes: List[NotePartant],
+    seuil_value: float = 0.12,
+    couverture_min: float = 0.40,
 ) -> Tuple[Optional[NotePartant], bool]:
     """Le cheval que l'on aime plus que le marche.
 
@@ -196,9 +213,13 @@ def _choisir_coup_de_coeur(
     """
     candidats = [
         n for n in notes[:8]
-        if n.cote and n.ev is not None and n.p_finale >= 0.05 and n.cote >= 3.5
+        if n.cote
+        and n.ev is not None
+        and n.p_finale >= 0.05
+        and n.cote >= 3.5
+        and n.couverture >= couverture_min
     ]
-    valeur = [n for n in candidats if (n.ev or 0) > 0]
+    valeur = [n for n in candidats if (n.ev or 0) >= seuil_value]
     if valeur:
         # Esperance ponderee par la chance : entre deux paris de valeur, on
         # prefere celui qui a le plus de chances de se realiser.
@@ -273,7 +294,11 @@ def construire_pronostic(
             Selection(note=note, role=role, commentaire=_commentaire_partant(note, course, i))
         )
 
-    coup, coeur_de_valeur = _choisir_coup_de_coeur(evaluation.notes)
+    coup, coeur_de_valeur = _choisir_coup_de_coeur(
+        evaluation.notes,
+        seuil_value=settings.market.seuil_value,
+        couverture_min=settings.market.couverture_min_valeur,
+    )
     coup_selection = None
     if coup is not None:
         coup_selection = next(
@@ -283,7 +308,10 @@ def construire_pronostic(
 
     value_bets = [
         n for n in evaluation.notes
-        if n.ev is not None and n.ev >= settings.market.seuil_value and n.p_finale >= 0.04
+        if n.ev is not None
+        and n.ev >= settings.market.seuil_value
+        and n.p_finale >= 0.04
+        and n.couverture >= settings.market.couverture_min_valeur
     ]
 
     avertissements = _avertissements(evaluation)

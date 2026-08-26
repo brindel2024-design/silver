@@ -150,3 +150,53 @@ def test_paris_restreints_a_l_etranger():
     p = construire_pronostic(course, budget=50.0)
     assert {t.pari for t in p.tickets} <= set(course.paris)
     assert "QUINTE_PLUS" not in {t.pari for t in p.tickets}
+
+
+def test_un_cheval_sans_donnees_n_est_pas_un_pari_de_valeur():
+    """Une note neutre par ignorance n'est pas un avantage sur le marche."""
+    from pmu_agent.models import Course, Partant
+
+    course = Course(
+        reunion=2, numero=2, libelle="Course de 2 ans", discipline="ATTELE",
+        distance=2175, paris=["E_SIMPLE_GAGNANT", "E_SIMPLE_PLACE", "E_TRIO"],
+    )
+    course.partants = [
+        Partant(numero=1, nom="RENSEIGNE A", musique="1a 3a", nombre_courses=2,
+                gains_carriere=9700.0, cote=2.9, cote_reference=4.0),
+        Partant(numero=2, nom="RENSEIGNE B", musique="2a", nombre_courses=1,
+                gains_carriere=8250.0, cote=4.7, cote_reference=4.4),
+        Partant(numero=3, nom="RENSEIGNE C", musique="2a", nombre_courses=1,
+                gains_carriere=8250.0, cote=6.0, cote_reference=6.0),
+        Partant(numero=4, nom="RENSEIGNE D", musique="2a 5a", nombre_courses=2,
+                gains_carriere=6150.0, cote=3.8, cote_reference=3.7),
+        # Aucune musique, aucun nombre de courses : le modele ne sait rien.
+        Partant(numero=5, nom="INCONNU", gains_carriere=4500.0, cote=15.0, cote_reference=15.0),
+    ]
+    p = construire_pronostic(course)
+
+    inconnu = p.evaluation.par_numero(5)
+    assert inconnu.couverture < 0.40
+    assert inconnu.ev is not None and inconnu.ev > 0    # esperance flatteuse...
+    # ... mais elle vient d'un trou de donnee, pas d'un avantage.
+    assert p.coup_de_coeur.numero != 5
+    assert 5 not in [n.numero for n in p.value_bets]
+    assert "aucune reference exploitable" in _commentaire_du(p, 5)
+
+
+def _commentaire_du(pronostic, numero: int) -> str:
+    for s in pronostic.selections:
+        if s.numero == numero:
+            return s.commentaire
+    return ""
+
+
+def test_coeur_de_valeur_suit_le_meme_seuil_que_les_paris_de_valeur(course_trot):
+    """Le coup de coeur ne peut pas etre declare 'de valeur' quand l'agent
+    annonce par ailleurs qu'aucun pari de valeur n'existe."""
+    from pmu_agent.config import Settings
+
+    exigeant = Settings()
+    exigeant.market.seuil_value = 0.90       # quasiment inatteignable
+    p = construire_pronostic(course_trot, settings=exigeant)
+    assert p.value_bets == []
+    assert p.coeur_de_valeur is False

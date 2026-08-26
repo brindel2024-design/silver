@@ -1,0 +1,19 @@
+# Partants releves sur l'application PMU Play le 26/08/2026 (captures utilisateur).
+# Cote de gauche = rapport de reference, cote de droite (verte) = rapport direct.
+# Le nom du n5 etait tronque sur la capture ; l'hippodrome est deduit du
+# programme (8 partants, attele, 2175 m), il n'apparait pas sur les captures.
+# code: R2C2
+# libelle: COURSE DE 2 ANS (FEMELLES)
+# discipline: ATTELE
+# distance: 2175
+# hippodrome: PARIS-VINCENNES
+# paris: SIMPLE_GAGNANT,SIMPLE_PLACE,COUPLE_GAGNANT,COUPLE_PLACE,TRIO
+numero,nom,musique,driver,entraineur,age,sexe,nombre_courses,gains_carriere,cote,cote_reference
+1,ONALISA,,M. PANTIC,M. PANTIC,2,FEMELLES,0,0,35,26
+2,OLYMPE DE BELINE,Da,P.PH. PLOQUIN,B. ROBIN,2,FEMELLES,1,0,16,9.2
+3,OHLALA OKINA,5a Da,J.CH. PITON,M. DUPUIS,2,FEMELLES,2,700,81,44
+4,OBELLA DES BORDES,,V. CABOS,R. WESTERINK,2,FEMELLES,,4500,15,15
+5,OLYMPIC GO,2a 5a,D. THOMAIN,PH. ALLAIRE,2,FEMELLES,2,6150,3.8,3.7
+6,OBJECTION AR,2a,F. NIVARD,R. WESTERINK,2,FEMELLES,1,8250,6,6
+7,OPEN ALL NIGHT,2a,A. ABRIVARD,L.CL. ABRIVARD,2,FEMELLES,1,8250,4.7,4.4
+8,OF AMERICA,1a 3a,J.PH. DUBOIS,J.PH. DUBOIS,2,FEMELLES,2,9710,2.9,4
