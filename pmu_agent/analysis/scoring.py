@@ -67,6 +67,9 @@ class Evaluation:
     notes: List[NotePartant]
     simulation: Simulation
     couverture: Dict[str, float] = field(default_factory=dict)
+    poids_modele_effectif: float = 0.0
+    """Poids reellement accorde au modele, apres reduction pour donnees
+    manquantes. Egal a MarketParams.poids_modele quand la couverture suffit."""
     settings: Settings = field(default_factory=lambda: DEFAULT_SETTINGS)
 
     def par_numero(self, numero: int) -> Optional[NotePartant]:
@@ -157,7 +160,16 @@ def evaluer_course(
 
     p_modele = _softmax(z_global)
     p_marche = probabilites_marche(course, settings.market)
-    p_finale = melange_log_lineaire(p_modele, p_marche, settings.market.poids_modele)
+
+    # Le modele ne pese son plein poids que s'il connait vraiment les chevaux.
+    couverture_moyenne = (
+        sum(couverture_partant.values()) / len(couverture_partant)
+        if couverture_partant
+        else 0.0
+    )
+    credit = min(1.0, couverture_moyenne / settings.market.couverture_pleine) if settings.market.couverture_pleine else 1.0
+    poids_effectif = settings.market.poids_modele * credit
+    p_finale = melange_log_lineaire(p_modele, p_marche, poids_effectif)
 
     simulation = simuler(
         p_finale, tirages=settings.simulations, seed=settings.seed
@@ -198,6 +210,7 @@ def evaluer_course(
         notes=notes,
         simulation=simulation,
         couverture=couverture,
+        poids_modele_effectif=round(poids_effectif, 4),
         settings=settings,
     )
 

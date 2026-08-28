@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..analysis.musique import musique_lisible
+from ..analysis.market import cotes_incoherentes
 from ..analysis.scoring import Evaluation, NotePartant, evaluer_course, expliquer
 from ..config import DEFAULT_SETTINGS, Settings
 from ..models import Course
@@ -252,6 +253,22 @@ def _avertissements(evaluation: Evaluation) -> List[str]:
         messages.append(
             "donnees partielles sur cette course (" + ", ".join(manquants[:5]) + ")"
         )
+    reglage = evaluation.settings.market
+    if (
+        evaluation.a_des_cotes
+        and evaluation.poids_modele_effectif < reglage.poids_modele * 0.6
+    ):
+        messages.append(
+            "trop peu de donnees pour que l'analyse apporte quelque chose : "
+            f"le modele ne pese plus que {evaluation.poids_modele_effectif * 100:.0f} % "
+            f"face au marche (contre {reglage.poids_modele * 100:.0f} % normalement). "
+            "Ce classement est celui des cotes, pas un pronostic"
+        )
+
+    incoherence = cotes_incoherentes(course)
+    if incoherence:
+        messages.append(incoherence)
+
     if course.est_etrangere:
         messages.append(
             f"reunion etrangere ({course.pays.title()}) : le flux PMU y est plus "

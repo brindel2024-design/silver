@@ -27,6 +27,46 @@ def retirer_le_prelevement(cotes: Dict[int, float], tau: float = 1.06) -> Dict[i
     return {n: v / total for n, v in bruts.items()}
 
 
+# Un marche PMU restitue entre 70 et 87 % des mises selon le pari : la somme
+# des probabilites implicites tient donc dans cette fourchette large.
+OVERROUND_MIN = 1.05
+OVERROUND_MAX = 1.45
+
+
+def overround(cotes: Dict[int, float]) -> Optional[float]:
+    """Somme des probabilites implicites (1 = marche sans prelevement).
+
+    C'est le controle de coherence le plus simple d'un jeu de cotes : il ne
+    peut pas valoir 1. En dessous de 1.05, des cotes manquent ou l'une d'elles
+    est mal relevee (un 5,2 lu 52 suffit) ; au-dessus de 1.45, on melange des
+    cotes de paris differents ou des rapports qui ne sont pas des cotes.
+    """
+    valides = [c for c in cotes.values() if c and c > 1.0]
+    if len(valides) < 3:
+        return None
+    return sum(1.0 / c for c in valides)
+
+
+def cotes_incoherentes(course: Course) -> Optional[str]:
+    """Retourne un message si le marche releve ne tient pas debout."""
+    total = overround(cotes_course(course))
+    if total is None:
+        return None
+    if total < OVERROUND_MIN:
+        return (
+            f"marche incoherent : les cotes impliquent un taux de retour de "
+            f"{100 / total:.0f} %, or le PMU en restitue 70 a 87 %. Il manque "
+            "des partants, ou une cote est mal relevee (un 5,2 lu 52 suffit)"
+        )
+    if total > OVERROUND_MAX:
+        return (
+            f"marche incoherent : les cotes impliquent un taux de retour de "
+            f"{100 / total:.0f} %, trop bas meme pour le PMU. Cotes de paris "
+            "differents melangees, ou rapports pris pour des cotes"
+        )
+    return None
+
+
 def cotes_course(course: Course) -> Dict[int, float]:
     """Recupere la meilleure cote disponible pour chaque partant."""
     cotes: Dict[int, float] = {}

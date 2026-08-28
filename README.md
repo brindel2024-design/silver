@@ -219,6 +219,19 @@ au-dessous duquel il perd de l'argent a long terme. A defaut de `--budget`,
 l'agent ne depasse pas 10 % de la bankroll sur une course et garde les tickets
 les plus efficients.
 
+Deux garde-fous encadrent cette lecture du marche. D'abord un controle de
+coherence : la somme des `1/cote` doit tomber entre 1.05 et 1.45 (le PMU
+restitue 70 a 87 % des mises). En dessous, il manque des partants ou une cote
+est mal relevee — un 5,2 lu 52 suffit ; au-dessus, on melange des rapports
+avec des cotes. L'agent le dit au lieu de calculer sur un marche impossible.
+
+Ensuite, le poids du modele est proportionne a ce qu'il sait reellement : sous
+50 % de criteres renseignes, il est reduit d'autant. Un modele sans donnees
+produit une distribution quasi uniforme, et melanger de l'uniforme a un marche
+informe gonfle mecaniquement les outsiders. Ce n'est pas de la valeur, c'est de
+l'ignorance qui remonte — l'agent annonce alors que le classement est celui des
+cotes, pas un pronostic.
+
 Un cheval dont on ignore tout recoit une note neutre : le modele ne l'aime pas,
 il ne le connait pas. Prendre cette neutralite pour un avantage sur le marche
 reviendrait a parier sur son propre trou de donnee — c'est pourquoi un partant
@@ -279,7 +292,7 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 99 tests, sans acces reseau
+pytest -q          # 103 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les

@@ -93,3 +93,46 @@ def test_features_du_trot(course_trot):
     recules = [p.numero for p in course_trot.partants_courants if p.handicap_distance]
     for numero in recules:
         assert features[numero]["engagement"] < 0
+
+
+def test_le_modele_s_efface_quand_il_ne_sait_rien():
+    """Melanger un modele uniforme a un marche informe gonfle les outsiders.
+
+    Sans musique ni gains, le modele n'a aucune opinion : son poids doit
+    tomber, sinon l'agent fabrique de la valeur a partir de son ignorance.
+    """
+    from pmu_agent.analysis.market import probabilites_marche
+
+    # Marche realiste : les 1/cote somment a ~1.19 (prelevement PMU compris).
+    cotes = {1: 2.8, 2: 4.8, 3: 5.8, 4: 7.2, 5: 8.5, 6: 11.0, 7: 15.0, 8: 26.0}
+    course = Course(reunion=5, numero=5, libelle="Cotes seules", discipline="ATTELE")
+    course.partants = [Partant(numero=n, nom=f"C{n}", cote=c) for n, c in cotes.items()]
+
+    evaluation = evaluer_course(course)
+    assert evaluation.poids_modele_effectif < 0.10      # contre 0.35 nominal
+
+    # Le classement final colle au marche : aucune valeur inventee.
+    marche = probabilites_marche(course)
+    for note in evaluation.notes:
+        assert abs(note.p_finale - marche[note.numero]) < 0.02
+    # Un marche preleve : aucune esperance ne peut ressortir positive.
+    assert all(n.ev is not None and n.ev < 0 for n in evaluation.notes)
+
+
+def test_le_modele_garde_son_poids_quand_les_donnees_sont_la():
+    evaluation = evaluer_course(_course_test())
+    couverture_moyenne = sum(n.couverture for n in evaluation.notes) / len(evaluation.notes)
+    assert couverture_moyenne >= 0.50
+    assert evaluation.poids_modele_effectif == evaluation.settings.market.poids_modele
+
+
+def test_avertissement_quand_le_modele_s_efface():
+    from pmu_agent.pronostic.engine import construire_pronostic
+
+    course = Course(reunion=5, numero=5, libelle="Cotes seules", discipline="ATTELE")
+    course.partants = [
+        Partant(numero=n, nom=f"C{n}", cote=c)
+        for n, c in {1: 3.7, 2: 6.1, 3: 7.0, 4: 9.1, 5: 11.0, 6: 15.0, 7: 19.0, 8: 34.0}.items()
+    ]
+    p = construire_pronostic(course)
+    assert any("celui des cotes, pas un pronostic" in a for a in p.avertissements)

@@ -69,3 +69,31 @@ def test_probabilites_marche_sur_une_vraie_course(course_trot):
     assert math.isclose(sum(probas.values()), 1.0, abs_tol=1e-9)
     # Les non-partants ne recoivent pas de probabilite.
     assert all(not p.non_partant for p in course_trot.partants if p.numero in probas)
+
+
+def test_overround_detecte_un_marche_impossible():
+    from pmu_agent.analysis.market import cotes_incoherentes, overround
+    from pmu_agent.models import Course, Partant
+
+    def _course(cotes):
+        c = Course(reunion=5, numero=5, libelle="x", discipline="ATTELE")
+        c.partants = [Partant(numero=n, nom=f"C{n}", cote=v) for n, v in cotes.items()]
+        return c
+
+    # Marche normal : ~18 % de prelevement.
+    normal = {1: 16, 2: 9.1, 3: 34, 4: 7, 5: 5.2, 6: 15, 8: 6.1, 9: 19, 10: 3.7, 11: 11}
+    assert 1.05 < overround(normal) < 1.45
+    assert cotes_incoherentes(_course(normal)) is None
+
+    # Un 5,2 releve 52 : la somme tombe sous 1, ce qui est impossible.
+    fausse = {**normal, 5: 52}
+    assert overround(fausse) < 1.05
+    message = cotes_incoherentes(_course(fausse))
+    assert message and "taux de retour" in message
+
+    # Rapports pris pour des cotes : somme beaucoup trop haute.
+    absurde = {n: 2.0 for n in range(1, 8)}
+    assert cotes_incoherentes(_course(absurde)) is not None
+
+    # Trop peu de cotes pour conclure quoi que ce soit.
+    assert overround({1: 3.0, 2: 4.0}) is None

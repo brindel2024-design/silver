@@ -70,6 +70,15 @@ class MarketParams:
     seuil_value: float = 0.12
     """Esperance minimale (EV par euro mise) pour signaler un pari de valeur."""
 
+    couverture_pleine: float = 0.50
+    """Couverture de criteres a partir de laquelle le modele pese de tout son
+    poids face au marche.
+
+    En dessous, son poids est reduit proportionnellement : un modele qui ne
+    sait presque rien produit une distribution quasi uniforme, et melanger de
+    l'uniforme a un marche informe gonfle mecaniquement les outsiders. Ce
+    n'est pas de la valeur, c'est de l'ignorance qui remonte."""
+
     couverture_min_valeur: float = 0.40
     """Part minimale de criteres renseignes pour qu'un cheval soit eligible a
     un pari de valeur ou au coup de coeur.
