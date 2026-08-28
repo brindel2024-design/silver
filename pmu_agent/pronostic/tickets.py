@@ -275,6 +275,33 @@ def construire_tickets(
         if t:
             tickets.append(t)
 
+    # 3 bis. Couple gagnant : les deux premiers, dans n'importe quel ordre.
+    # Rapport bien plus eleve que le couple place, pour une frequence bien
+    # plus basse : on ne l'elargit pas au-dela de trois chevaux, sinon le cout
+    # mange le gain.
+    if ouvert("COUPLE_GAGNANT") and nb_partants >= 5 and len(selection) >= 2:
+        noyau = [n.numero for n in selection[:3]]
+        sec = tuple(sorted(noyau[:2]))
+        combis = [tuple(sorted(c)) for c in combinations(noyau, 2)]
+        ticket_sec = construire_ticket("COUPLE_GAGNANT", [sec], evaluation)
+        t = construire_ticket(
+            "COUPLE_GAGNANT",
+            combis,
+            evaluation,
+            commentaire=(
+                "les trois premieres chances associees deux a deux ; en sec, "
+                f"{sec[0]} - {sec[1]}"
+                + (
+                    f" ({ticket_sec.probabilite * 100:.1f} % pour "
+                    f"{ticket_sec.cout:.2f} EUR)"
+                    if ticket_sec
+                    else ""
+                )
+            ),
+        )
+        if t:
+            tickets.append(t)
+
     # 4. Trio : base obligatoire, champ sur les suivants.
     if ouvert("TRIO") and nb_partants >= 8 and len(selection) >= 4:
         champ = [n.numero for n in selection[1:5]]

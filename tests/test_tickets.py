@@ -84,3 +84,34 @@ def test_cote_place_estimee():
     assert cote_place_estimee(11.0, 16) == 4.0        # 1 + 10 x 0.30
     assert cote_place_estimee(11.0, 6) == 5.5         # deux places payees
     assert cote_place_estimee(None, 16) is None
+
+
+def test_couple_gagnant_propose_et_chiffre(course_trot):
+    evaluation = evaluer_course(course_trot)
+    tickets = construire_tickets(evaluation, evaluation.notes[:8], budget=100.0)
+    couple = next((t for t in tickets if t.pari == "COUPLE_GAGNANT"), None)
+    assert couple is not None, "le couple gagnant doit figurer parmi les jeux"
+    assert len(couple.combinaisons) == 3          # trois chevaux, trois paires
+    assert couple.cout == 4.5                     # 3 x 1,50 EUR
+    assert "en sec" in couple.commentaire
+
+    # Le couple gagnant est plus dur que le couple place : moins probable,
+    # donc un seuil de rentabilite plus eleve.
+    place = next(t for t in tickets if t.pari == "COUPLE_PLACE")
+    assert couple.probabilite < place.probabilite
+    assert couple.rapport_seuil > place.rapport_seuil
+
+
+def test_couple_gagnant_exige_les_deux_premiers(course_trot):
+    from pmu_agent.models import Arrivee
+    from pmu_agent.pronostic.verification import ticket_gagnant
+
+    evaluation = evaluer_course(course_trot)
+    nb = len(course_trot.partants_courants)
+    ticket = construire_ticket("COUPLE_GAGNANT", [(3, 7)], evaluation)
+
+    # 3 et 7 aux deux premieres places, ordre indifferent : gagnant.
+    assert ticket_gagnant(ticket, Arrivee(course="x", ordre=[7, 3, 12]), nb) is True
+    assert ticket_gagnant(ticket, Arrivee(course="x", ordre=[3, 7, 12]), nb) is True
+    # 3 seulement 3e : perdu, meme si le couple place aurait paye.
+    assert ticket_gagnant(ticket, Arrivee(course="x", ordre=[7, 12, 3]), nb) is False

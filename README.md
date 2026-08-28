@@ -212,7 +212,7 @@ simulations ou il est gagnant, combinaisons multiples comprises.
 
 L'agent propose une batterie coherente : simple gagnant seulement quand
 l'esperance est positive (mise en Kelly fractionnaire, plafonnee a 5 % de la
-bankroll), simple place, couple place sur le noyau dur, trio a base, champs
+bankroll), simple place, couple gagnant et couple place sur le noyau dur, trio a base, champs
 reduits en Tierce / Quarte+ / Quinte+, 2 sur 4 et Multi sur les grands champs.
 Chaque ticket affiche son **seuil de rentabilite** : le rapport minimal
 au-dessous duquel il perd de l'argent a long terme. A defaut de `--budget`,
@@ -292,7 +292,7 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 103 tests, sans acces reseau
+pytest -q          # 105 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les
