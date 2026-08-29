@@ -212,6 +212,11 @@ def _choisir_coup_de_coeur(
         suffit a rendre toute la course perdante. On designe alors le meilleur
         rapport chance / cote, en le disant clairement.
     """
+    # Si personne n'est suffisamment documente, il n'y a pas de coup de coeur :
+    # designer quand meme un cheval reviendrait a tirer au sort.
+    if notes and not any(n.couverture >= couverture_min for n in notes):
+        return None, False
+
     candidats = [
         n for n in notes[:8]
         if n.cote

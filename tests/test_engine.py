@@ -200,3 +200,21 @@ def test_coeur_de_valeur_suit_le_meme_seuil_que_les_paris_de_valeur(course_trot)
     p = construire_pronostic(course_trot, settings=exigeant)
     assert p.value_bets == []
     assert p.coeur_de_valeur is False
+
+
+def test_pas_de_coup_de_coeur_quand_l_agent_ne_connait_personne():
+    """Avec les seules cotes, designer un chouchou reviendrait a tirer au sort."""
+    from pmu_agent.models import Course, Partant
+
+    course = Course(reunion=1, numero=2, libelle="Cotes seules", discipline="ATTELE")
+    course.partants = [
+        Partant(numero=n, nom=f"C{n}", cote=c)
+        for n, c in {1: 13, 2: 5.6, 3: 9.3, 4: 16, 5: 4.5, 6: 5.4, 7: 8.6}.items()
+    ]
+    p = construire_pronostic(course)
+    assert p.coup_de_coeur is None
+    assert p.coeur_de_valeur is False
+    assert "COUP DE COEUR" not in rendre_pronostic(p, "texte")
+    # Le simple place se rabat sur la base, pas sur un outsider tire au hasard.
+    simple = next(t for t in p.tickets if t.pari == "SIMPLE_PLACE")
+    assert simple.combinaisons == [(p.base.numero,)]
