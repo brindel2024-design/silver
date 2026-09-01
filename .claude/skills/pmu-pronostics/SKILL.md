@@ -17,6 +17,8 @@ resultat lisible.
 | "pronostic sur la R1C3" | `pmu-agent pronostic R1C3` |
 | "le quinte du jour" | `pmu-agent quinte` |
 | "tes pronos sur toutes les courses" | `pmu-agent journee` |
+| "les grosses cotes qui peuvent gagner" | `pmu-agent valeur` |
+| "ou est la valeur aujourd'hui ?" | `pmu-agent valeur --bankroll 200` |
 | "detaille-moi la R2" | `pmu-agent journee --reunions R2 --format texte` |
 | "voici les partants, analyse" | `pmu-agent local partants.csv` |
 | "l'arrivee de la R1C3" | `pmu-agent resultats R1C3` |
@@ -56,6 +58,18 @@ Trois reperes de lecture a expliquer si l'utilisateur s'interroge :
 - **EV** : l'esperance par euro mise. +20 % signifie que la cote paie plus que
   la chance reelle du cheval ; c'est le seul critere qui fait gagner sur la
   duree.
+
+## Paris de valeur
+
+`pmu-agent valeur` scanne les courses a venir et remonte les grosses cotes
+sous-estimees. Ne les presente jamais comme des gagnants probables : ce sont
+des paris a esperance positive, qui perdent la plupart du temps et ne
+rapportent que joues longtemps et petit. Reprends la mise conseillee telle
+quelle, et quand l'agent affiche `-` avec une bankroll necessaire, dis-le au
+lieu de suggerer de jouer le minimum.
+
+Quand le scanner ne trouve rien, c'est un resultat, pas un echec : ne
+propose pas d'assouplir les criteres jusqu'a faire apparaitre quelque chose.
 
 ## Reunions etrangeres
 

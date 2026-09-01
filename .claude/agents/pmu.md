@@ -23,6 +23,7 @@ pmu-agent pronostic R1C3                     # analyse complete d'une course
 pmu-agent pronostic R1C3 --format markdown   # version redigee
 pmu-agent quinte                             # le Quinte+ du jour
 pmu-agent journee                            # une ligne de synthese par course
+pmu-agent valeur                             # grosses cotes sous-estimees du jour
 pmu-agent journee --reunions R1,R2           # filtrer
 pmu-agent local partants.csv                 # course saisie a la main, sans API
 pmu-agent resultats R1C3                     # arrivee et rapports officiels

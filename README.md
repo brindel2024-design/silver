@@ -52,6 +52,7 @@ Une seule dependance : `requests`. Sans installation, tout fonctionne avec
 pmu-agent programme                      # reunions et courses du jour
 pmu-agent pronostic R1C3                 # analyse complete d'une course
 pmu-agent pronostic R1C3 --format markdown
+pmu-agent valeur                         # grosses cotes sous-estimees du jour
 pmu-agent quinte                         # le Quinte+ du jour
 pmu-agent journee                        # une ligne de synthese par course
 pmu-agent journee --reunions R1,R2 --format texte
@@ -245,7 +246,37 @@ toute la course perdante en esperance. L'agent le dit alors explicitement et
 designe le meilleur rapport chance / cote, sans le faire passer pour une
 opportunite.
 
-### 7. Les reunions etrangeres
+### 7. Le scanner de valeur
+
+`pmu-agent valeur` analyse toutes les courses a venir de la journee et remonte
+les chevaux a grosse cote que le marche sous-estime. Ce n'est pas une liste de
+gagnants probables : un 20/1 perd dix-neuf fois sur vingt, detecte ou pas. Ce
+sont les paris dont l'esperance est positive, c'est-a-dire ceux qui rapportent
+si on les joue longtemps et petit.
+
+Quatre filtres cumulatifs, tous necessaires :
+
+| Filtre | Defaut | Pourquoi |
+|---|---|---|
+| `--cote-min` / `--cote-max` | 8 a 60 | en dessous ce n'est pas une grosse cote, au-dessus la cote traduit l'absence de chance |
+| `--chance-min` | 5 % | sous ce seuil l'esperance est trop instable pour etre exploitable |
+| `--ev-min` | +20 % | plus exigeant que le seuil general : sur une grosse cote, une petite erreur de probabilite deplace beaucoup l'esperance |
+| couverture | 45 % | le cheval doit etre documente, sinon l'agent prend son ignorance pour un avantage |
+
+Trois courses entieres sont ecartees d'office : celles dont le marche est
+incoherent, celles dont la confiance est trop basse, et celles ou le modele a
+du s'effacer faute de donnees. Le classement se fait sur l'esperance ponderee
+par la racine de la probabilite : entre +40 % sur un cheval a 6 % et +25 % sur
+un cheval a 15 %, le second vaut mieux, son esperance etant plus sure.
+
+La mise affichee est celle de Kelly fractionnaire pour la bankroll donnee.
+Quand elle tombe sous la mise minimale PMU, l'agent affiche `-` et annonce le
+capital que le pari suppose, plutot que de laisser croire qu'il se joue a
+1,50 EUR : miser le minimum sur une fraction de Kelly minuscule revient a
+sur-miser plusieurs fois la taille optimale, et c'est ainsi qu'on ruine un
+avantage pourtant reel.
+
+### 8. Les reunions etrangeres
 
 Le PMU couvre l'Allemagne, l'Angleterre, l'Irlande, l'Italie, la Suede... Le
 flux y est nettement plus pauvre : ni ferrure, ni chronos, performances
@@ -255,7 +286,7 @@ l'indice de confiance et le dit dans les avertissements plutot que de rendre
 un pronostic aussi affirmatif que sur une course francaise. Les paris proposes
 restent ceux que le PMU ouvre reellement sur la course.
 
-### 8. La mesure
+### 9. La mesure
 
 `pmu-agent backtest` rejoue des journees terminees et donne trois choses : la
 reussite brute (base gagnante, base placee, selection dans les cinq), le
@@ -270,6 +301,7 @@ pmu_agent/
   agent.py            orchestration : programme -> analyse -> pronostic -> resultats
   cli.py              interface en ligne de commande
   local.py            saisie manuelle d'une course (CSV ou JSON)
+  opportunites.py     detection des paris de valeur sur toute une journee
   config.py           poids des criteres, parametres de marche et de mise
   models.py           modele de donnees normalise
   normalize.py        JSON turfinfo -> modele interne
@@ -292,7 +324,7 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 105 tests, sans acces reseau
+pytest -q          # 116 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les

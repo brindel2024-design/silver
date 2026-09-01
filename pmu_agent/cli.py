@@ -14,6 +14,7 @@ from .api.client import PmuApiError, PmuClient
 from .backtest import backtester, derniers_jours
 from .config import CACHE_DIR, DEFAULT_SETTINGS, Settings
 from .local import ErreurSaisie, charger_fichier
+from .opportunites import CriteresValeur, rendre_opportunites, scanner_journee
 from .pronostic.engine import construire_pronostic
 from .pronostic.tickets import paris_disponibles
 from .pronostic.render import (
@@ -128,6 +129,34 @@ def cmd_journee(args: argparse.Namespace) -> int:
     for p in pronostics:
         print(rendre_pronostic(p, format=args.format))
         print()
+    return 0
+
+
+def cmd_valeur(args: argparse.Namespace) -> int:
+    """Scanne la journee et remonte les grosses cotes sous-estimees."""
+    agent = _agent(args)
+    criteres = CriteresValeur(
+        cote_min=args.cote_min,
+        cote_max=args.cote_max,
+        p_min=args.chance_min,
+        ev_min=args.ev_min,
+        limite=args.limite,
+    )
+    opportunites = scanner_journee(
+        agent,
+        date=args.date,
+        reunions=parser_reunions(args.reunions),
+        criteres=criteres,
+        a_venir=not args.toutes,
+    )
+    print(
+        rendre_opportunites(
+            opportunites,
+            format=args.format,
+            date=args.date or aujourdhui(),
+            staking=agent.settings.staking,
+        )
+    )
     return 0
 
 
@@ -256,6 +285,31 @@ def construire_parser() -> argparse.ArgumentParser:
     p.add_argument("--budget", type=float, help="budget par course")
     p.add_argument("--quinte", action="store_true", help="uniquement les supports du Quinte+")
     p.set_defaults(func=cmd_journee)
+
+    p = sous.add_parser(
+        "valeur",
+        help="detecter les grosses cotes sous-estimees sur les courses du jour",
+    )
+    p.add_argument("--cote-min", type=float, default=8.0, help="cote plancher (defaut 8)")
+    p.add_argument("--cote-max", type=float, default=60.0, help="cote plafond (defaut 60)")
+    p.add_argument(
+        "--chance-min",
+        type=float,
+        default=0.05,
+        help="probabilite de victoire minimale (defaut 0.05)",
+    )
+    p.add_argument(
+        "--ev-min", type=float, default=0.20, help="esperance minimale par euro (defaut 0.20)"
+    )
+    p.add_argument("--limite", type=int, default=20)
+    p.add_argument("--reunions", help="filtrer, ex : R1,R2")
+    p.add_argument(
+        "--toutes",
+        action="store_true",
+        help="inclure les courses deja courues (analyse a posteriori)",
+    )
+    p.add_argument("--format", choices=["texte", "json"], default="texte")
+    p.set_defaults(func=cmd_valeur)
 
     p = sous.add_parser("quinte", help="pronostic sur le Quinte+ du jour")
     p.add_argument("--format", choices=["texte", "markdown", "json"], default="texte")
