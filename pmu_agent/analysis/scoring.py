@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from statistics import mean, pstdev
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..config import Settings, DEFAULT_SETTINGS
 from ..models import Course, Partant
@@ -111,6 +111,29 @@ def _softmax(scores: Dict[int, float], beta: float = BETA) -> Dict[int, float]:
     return {n: v / total for n, v in exps.items()}
 
 
+def z_scores_course(
+    course: Course,
+    historiques: Optional[Dict[int, List[Any]]] = None,
+    criteres: Optional[List[str]] = None,
+) -> Tuple[List[int], Dict[str, Dict[int, Optional[float]]]]:
+    """Criteres standardises sur le champ de partants d'une course.
+
+    Expose la matrice utilisee par l'evaluation, pour que la calibration
+    apprenne ses coefficients sur exactement les memes entrees que celles
+    servant ensuite au pronostic.
+
+    Returns:
+        (numeros des partants, {critere: {numero: z ou None}})
+    """
+    criteres = criteres or list(DEFAULT_SETTINGS.weights.as_dict())
+    features = extraire_features(course, historiques=historiques)
+    numeros = list(features.keys())
+    return numeros, {
+        critere: _z_scores({n: features[n].get(critere) for n in numeros})
+        for critere in criteres
+    }
+
+
 def evaluer_course(
     course: Course,
     settings: Optional[Settings] = None,
@@ -118,7 +141,8 @@ def evaluer_course(
 ) -> Evaluation:
     """Note tous les partants et produit les probabilites de la course."""
     settings = settings or DEFAULT_SETTINGS
-    poids = settings.weights.as_dict()
+    profil = settings.profil
+    poids = profil.coefficients if profil else settings.weights.as_dict()
 
     features = extraire_features(course, historiques=historiques)
     numeros = list(features.keys())
@@ -137,6 +161,7 @@ def evaluer_course(
         for critere in poids
     }
 
+    total_poids = sum(abs(w) for w in poids.values()) or 1.0
     z_global: Dict[int, float] = {}
     contributions: Dict[int, Dict[str, float]] = {}
     couverture_partant: Dict[int, float] = {}
@@ -147,18 +172,25 @@ def evaluer_course(
         for critere, w in poids.items():
             z = z_par_critere[critere][n]
             if z is None:
+                # Sous profil appris, un critere absent vaut la moyenne du
+                # champ (z = 0) : c'est l'hypothese sur laquelle il a ete
+                # ajuste. Sans profil, il est exclu de la normalisation.
                 continue
             # Bornage : un critere extreme ne doit pas ecraser tous les autres.
             z = max(min(z, 3.0), -3.0)
             somme += w * z
-            somme_poids += w
+            somme_poids += abs(w)
             contrib[critere] = w * z
-        # La note reste comparable meme si un cheval a moins de criteres connus.
-        z_global[n] = somme / somme_poids if somme_poids else 0.0
+        if profil:
+            z_global[n] = somme
+        else:
+            # La note reste comparable meme si un cheval a moins de criteres connus.
+            z_global[n] = somme / somme_poids if somme_poids else 0.0
         contributions[n] = contrib
-        couverture_partant[n] = somme_poids / sum(poids.values()) if poids else 0.0
+        couverture_partant[n] = somme_poids / total_poids
 
-    p_modele = _softmax(z_global)
+    beta = 1.0 if profil else BETA
+    p_modele = _softmax(z_global, beta)
     p_marche = probabilites_marche(course, settings.market)
 
     # Le modele ne pese son plein poids que s'il connait vraiment les chevaux.

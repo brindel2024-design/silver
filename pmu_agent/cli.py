@@ -3,15 +3,24 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import re
 import shutil
 import sys
+from pathlib import Path
 from typing import List, Optional, Tuple
 
 from .agent import AgentPMU, aujourdhui
 from .api.client import PmuApiError, PmuClient
 from .backtest import backtester, derniers_jours
+from .calibration import (
+    CHEMIN_PROFIL_DEFAUT,
+    Profil,
+    appliquer_profil,
+    calibrer,
+    collecter,
+)
 from .config import CACHE_DIR, DEFAULT_SETTINGS, Settings
 from .local import ErreurSaisie, charger_fichier
 from .opportunites import CriteresValeur, rendre_opportunites, scanner_journee
@@ -42,12 +51,39 @@ def parser_reunions(valeur: Optional[str]) -> Optional[List[int]]:
     return [int(x.strip().lstrip("Rr")) for x in valeur.split(",") if x.strip()]
 
 
+def _charger_profil(args: argparse.Namespace, settings: Settings) -> Optional[Profil]:
+    """Applique un profil calibre s'il en existe un.
+
+    Le profil par defaut est pris automatiquement : une fois calibre, il doit
+    servir, sinon la calibration ne sert a rien. --sans-profil revient aux
+    reglages livres.
+    """
+    if getattr(args, "sans_profil", False):
+        return None
+    chemin = Path(args.profil) if getattr(args, "profil", None) else CHEMIN_PROFIL_DEFAUT
+    try:
+        profil = Profil.charger(chemin)
+    except (FileNotFoundError, ValueError, TypeError, json.JSONDecodeError):
+        if getattr(args, "profil", None):
+            print(f"attention : profil illisible ({chemin})", file=sys.stderr)
+        return None
+    appliquer_profil(settings, profil)
+    print(
+        f"profil calibre actif : {profil.courses_apprentissage} courses, "
+        f"poids du modele {profil.poids_modele:.2f} ({chemin})",
+        file=sys.stderr,
+    )
+    return profil
+
+
 def _agent(args: argparse.Namespace) -> AgentPMU:
     settings = Settings()
     if getattr(args, "bankroll", None):
         settings.staking.bankroll = args.bankroll
     if getattr(args, "simulations", None):
         settings.simulations = args.simulations
+    _charger_profil(args, settings)
+    # Les options explicites priment toujours sur le profil.
     if getattr(args, "poids_modele", None) is not None:
         settings.market.poids_modele = args.poids_modele
     client = PmuClient(
@@ -216,6 +252,45 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     return 0 if resultat.courses else 1
 
 
+def cmd_calibrer(args: argparse.Namespace) -> int:
+    """Apprend les coefficients du modele sur des journees deja courues."""
+    args.sans_profil = True          # on calibre a partir des reglages livres
+    agent = _agent(args)
+    dates = args.dates.split(",") if args.dates else derniers_jours(args.jours, args.date)
+    print(f"collecte de {len(dates)} journees ...", file=sys.stderr)
+    echantillons = collecter(agent, dates, reunions=parser_reunions(args.reunions))
+    print(f"{len(echantillons)} courses exploitables", file=sys.stderr)
+    try:
+        profil = calibrer(
+            echantillons,
+            part_validation=args.validation,
+            regularisation=args.regularisation,
+        )
+    except ValueError as exc:
+        print(f"erreur : {exc}", file=sys.stderr)
+        return 2
+    print(profil.resume())
+    if not args.essai:
+        chemin = profil.sauver(Path(args.sortie) if args.sortie else None)
+        print(f"\nprofil enregistre dans {chemin}")
+        print("il sera utilise automatiquement par les prochaines commandes")
+    return 0
+
+
+def cmd_profil(args: argparse.Namespace) -> int:
+    """Affiche le profil calibre actuellement en place."""
+    chemin = Path(args.profil) if args.profil else CHEMIN_PROFIL_DEFAUT
+    try:
+        print(Profil.charger(chemin).resume())
+    except FileNotFoundError:
+        print(
+            f"aucun profil calibre ({chemin}).\n"
+            "Lancez : pmu-agent calibrer --jours 90"
+        )
+        return 1
+    return 0
+
+
 def cmd_cache(args: argparse.Namespace) -> int:
     cible = args.cache_dir or CACHE_DIR
     if args.purger:
@@ -248,6 +323,14 @@ def construire_parser() -> argparse.ArgumentParser:
         "--poids-modele",
         type=float,
         help="poids du modele face au marche, entre 0 et 1 (defaut 0.35)",
+    )
+    parser.add_argument(
+        "--profil", help="chemin d'un profil calibre (defaut : celui du cache)"
+    )
+    parser.add_argument(
+        "--sans-profil",
+        action="store_true",
+        help="ignorer le profil calibre et utiliser les reglages livres",
     )
     parser.add_argument("-v", "--verbose", action="store_true")
 
@@ -334,6 +417,24 @@ def construire_parser() -> argparse.ArgumentParser:
     p.add_argument("--reunions", help="filtrer, ex : R1,R2")
     p.add_argument("--quinte", action="store_true", help="uniquement les Quinte+")
     p.set_defaults(func=cmd_backtest)
+
+    p = sous.add_parser(
+        "calibrer",
+        help="apprendre les coefficients du modele sur des journees passees",
+    )
+    p.add_argument("--jours", type=int, default=90, help="nombre de jours a collecter")
+    p.add_argument("--dates", help="liste de dates ISO separees par des virgules")
+    p.add_argument("--reunions", help="filtrer, ex : R1,R2")
+    p.add_argument("--sortie", help="chemin du profil a ecrire")
+    p.add_argument(
+        "--validation", type=float, default=0.25, help="part des courses gardees pour la mesure"
+    )
+    p.add_argument("--regularisation", type=float, default=0.02)
+    p.add_argument("--essai", action="store_true", help="calibrer sans enregistrer")
+    p.set_defaults(func=cmd_calibrer)
+
+    p = sous.add_parser("profil", help="afficher le profil calibre en place")
+    p.set_defaults(func=cmd_profil)
 
     p = sous.add_parser("cache", help="etat ou purge du cache local")
     p.add_argument("--purger", action="store_true")

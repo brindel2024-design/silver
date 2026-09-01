@@ -5,7 +5,10 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-from typing import Dict
+from typing import TYPE_CHECKING, Dict, Optional
+
+if TYPE_CHECKING:      # evite un import circulaire avec calibration.py
+    from .calibration import Profil
 
 # Racine du cache local (programmes, partants, arrivées, rapports).
 CACHE_DIR = Path(os.environ.get("PMU_AGENT_CACHE", Path.home() / ".cache" / "pmu-agent"))
@@ -103,6 +106,13 @@ class StakingParams:
 
 @dataclass
 class Settings:
+    profil: Optional["Profil"] = None
+    """Profil de coefficients appris sur des resultats reels (calibration).
+
+    Quand il est charge, il remplace `weights`, `market.tau` et
+    `market.poids_modele` : ces valeurs viennent alors des donnees et non
+    d'un reglage a la main."""
+
     weights: Weights = field(default_factory=Weights)
     market: MarketParams = field(default_factory=MarketParams)
     staking: StakingParams = field(default_factory=StakingParams)

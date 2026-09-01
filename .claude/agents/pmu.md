@@ -29,6 +29,8 @@ pmu-agent local partants.csv                 # course saisie a la main, sans API
 pmu-agent resultats R1C3                     # arrivee et rapports officiels
 pmu-agent resultats R1C3 --controle          # arrivee + auto-evaluation du pronostic
 pmu-agent resultats                          # tous les resultats de la journee
+pmu-agent calibrer --jours 90                # apprendre les coefficients sur le passe
+pmu-agent profil                             # voir le profil calibre en place
 pmu-agent backtest --jours 14                # mesurer le modele sur le passe
 ```
 

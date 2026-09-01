@@ -60,6 +60,8 @@ pmu-agent local partants.csv             # course saisie a la main, sans API
 pmu-agent resultats R1C3                 # arrivee et rapports officiels
 pmu-agent resultats R1C3 --controle      # arrivee + auto-evaluation du pronostic
 pmu-agent resultats                      # tous les resultats de la journee
+pmu-agent calibrer --jours 90            # apprendre les coefficients sur le passe
+pmu-agent profil                         # voir le profil calibre en place
 pmu-agent backtest --jours 14            # mesurer le modele sur le passe
 ```
 
@@ -70,7 +72,9 @@ Options globales, a placer **avant** la sous-commande :
 | `--date 2026-08-26` | analyser une autre journee (defaut : aujourd'hui) |
 | `--bankroll 200` | capital de jeu ; calibre les mises et le budget par course |
 | `--poids-modele 0.5` | poids du papier face au marche (defaut 0.35) |
-| `--simulations 50000` | precision de la simulation (defaut 20 000) |
+| `--simulations 50000` | precision de la simulation (defaut 20 000 ; 5 000 suffit pour scanner une journee) |
+| `--profil chemin.json` | utiliser un profil calibre precis |
+| `--sans-profil` | ignorer le profil calibre |
 | `--offline` | n'utiliser que le cache local, sans reseau |
 | `--cache-dir DIR` | emplacement du cache (defaut `~/.cache/pmu-agent`) |
 
@@ -286,7 +290,54 @@ l'indice de confiance et le dit dans les avertissements plutot que de rendre
 un pronostic aussi affirmatif que sur une course francaise. Les paris proposes
 restent ceux que le PMU ouvre reellement sur la course.
 
-### 9. La mesure
+### 9. La calibration : apprendre les poids au lieu de les deviner
+
+Les douze poids livres par defaut sont un avis d'expert, pas une mesure.
+`pmu-agent calibrer --jours 90` collecte les courses deja courues et les
+apprend, en trois etages :
+
+1. **Les coefficients des criteres**, par regression logistique
+   conditionnelle. C'est le modele qui correspond a la structure d'une course :
+   chaque partant recoit un score `v_i = w . z_i`, sa probabilite de gagner
+   vaut `exp(v_i) / somme_j exp(v_j)`, et maximiser la vraisemblance des
+   gagnants observes revient a chercher les poids qui auraient le mieux
+   designe les vainqueurs du passe. Descente de gradient Adam, regularisation
+   L2, Python pur.
+2. **L'exposant du marche et le poids du modele**, par recherche sur grille
+   a deux dimensions.
+3. **La verification sur des courses jamais vues** (25 % mises de cote). Sans
+   elle, on mesure sa propre memoire.
+
+Le profil est enregistre dans `~/.cache/pmu-agent/profil.json` et **utilise
+automatiquement** par toutes les commandes suivantes ; `--sans-profil` revient
+aux reglages livres, et une option explicite (`--poids-modele`) garde toujours
+le dernier mot.
+
+```
+  COEFFICIENTS APPRIS  (positif = le critere aide a gagner)
+    forme                  +1.124  ######################
+    gains_moyens           +0.801  ################
+    engagement             -0.593  ###########
+    ferrure                +0.503  ##########
+    vitesse                +0.355  #######
+    regularite             -0.041
+
+  QUALITE SUR LA VALIDATION  (log-vraisemblance par course)
+    marche seul            : -1.5165
+    poids par defaut       : -1.5595
+    melange calibre        : -1.4790
+    gain sur le marche seul      : +0.0375
+```
+
+Le rapport dit aussi quand la calibration **ne sert a rien** : si le melange
+calibre ne bat pas les cotes seules sur la validation, l'agent l'ecrit au lieu
+de vendre un profil qui n'apporte rien.
+
+Un point de methode : sous profil, un critere absent vaut la moyenne du champ
+(z = 0), l'hypothese sur laquelle les coefficients ont ete ajustes. Sans
+profil, il reste exclu de la normalisation.
+
+### 10. La mesure
 
 `pmu-agent backtest` rejoue des journees terminees et donne trois choses : la
 reussite brute (base gagnante, base placee, selection dans les cinq), le
@@ -302,6 +353,7 @@ pmu_agent/
   cli.py              interface en ligne de commande
   local.py            saisie manuelle d'une course (CSV ou JSON)
   opportunites.py     detection des paris de valeur sur toute une journee
+  calibration.py      apprentissage des coefficients sur des resultats reels
   config.py           poids des criteres, parametres de marche et de mise
   models.py           modele de donnees normalise
   normalize.py        JSON turfinfo -> modele interne
@@ -324,7 +376,7 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 116 tests, sans acces reseau
+pytest -q          # 129 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les

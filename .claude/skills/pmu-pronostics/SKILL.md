@@ -24,6 +24,8 @@ resultat lisible.
 | "l'arrivee de la R1C3" | `pmu-agent resultats R1C3` |
 | "tu avais vu juste ?" | `pmu-agent resultats R1C3 --controle` |
 | "ca vaut quoi, ton modele ?" | `pmu-agent backtest --jours 14` |
+| "rends-le plus performant" | `pmu-agent calibrer --jours 90` |
+| "sur quoi il se base ?" | `pmu-agent profil` |
 
 Une date se passe en option globale, avant la sous-commande :
 `pmu-agent --date 2026-08-26 pronostic R1C3`.
@@ -58,6 +60,15 @@ Trois reperes de lecture a expliquer si l'utilisateur s'interroge :
 - **EV** : l'esperance par euro mise. +20 % signifie que la cote paie plus que
   la chance reelle du cheval ; c'est le seul critere qui fait gagner sur la
   duree.
+
+## Calibration
+
+`pmu-agent calibrer` apprend les coefficients sur des courses deja courues et
+enregistre un profil, utilise automatiquement ensuite. Lis toujours la section
+"QUALITE SUR LA VALIDATION" du rapport avant de t'en rejouir : si
+`gain sur le marche seul` est negatif ou nul, la calibration n'apporte rien et
+il faut le dire, pas le masquer. Plus la periode est longue, plus le profil est
+fiable ; en dessous de 20 courses l'agent refuse de calibrer.
 
 ## Paris de valeur
 
