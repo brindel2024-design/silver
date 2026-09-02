@@ -182,6 +182,7 @@ ligne, et l'analyse d'un programme de cent courses ne martele pas l'API.
 | Fraicheur | jours depuis la derniere sortie, fenetre optimale 14-40 jours |
 | Entourage | statistiques driver / jockey et entraineur |
 | Vitesse | reduction kilometrique |
+| Mouvement de cote | resserrement entre le rapport de reference et le direct : l'argent tardif est de l'argent informe |
 | Experience | nombre de courses, penalise les inedits |
 
 Chaque critere est ramene a un z-score **sur le champ de partants de la course**
@@ -376,7 +377,7 @@ pmu_agent/
 
 ```bash
 pip install pytest
-pytest -q          # 129 tests, sans acces reseau
+pytest -q          # 130 tests, sans acces reseau
 ```
 
 La suite couvre la lecture des musiques (y compris les tokens colles et les

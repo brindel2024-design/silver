@@ -136,3 +136,26 @@ def test_avertissement_quand_le_modele_s_efface():
     ]
     p = construire_pronostic(course)
     assert any("celui des cotes, pas un pronostic" in a for a in p.avertissements)
+
+
+def test_le_mouvement_de_cote_est_un_critere():
+    """L'argent tardif est informe : une cote qui se resserre doit compter."""
+    from pmu_agent.analysis.features import extraire_features
+
+    course = Course(reunion=1, numero=1, libelle="x", discipline="ATTELE", distance=2700)
+    course.partants = [
+        Partant(numero=1, nom="SOUTENU", musique="3a 4a", cote=3.1, cote_reference=6.0),
+        Partant(numero=2, nom="STABLE", musique="3a 4a", cote=9.0, cote_reference=8.8),
+        Partant(numero=3, nom="DELAISSE", musique="3a 4a", cote=18.0, cote_reference=6.0),
+        Partant(numero=4, nom="SANS_REFERENCE", musique="3a 4a", cote=10.0),
+    ]
+    features = extraire_features(course)
+    assert features[1]["mouvement"] > 0        # cote divisee par deux
+    assert abs(features[2]["mouvement"]) < 0.05
+    assert features[3]["mouvement"] < 0        # cote triplee
+    assert features[4]["mouvement"] is None    # pas de cote de reference
+
+    # A musique identique, le cheval soutenu passe devant le delaisse.
+    evaluation = evaluer_course(course)
+    rangs = [n.numero for n in evaluation.notes]
+    assert rangs.index(1) < rangs.index(3)

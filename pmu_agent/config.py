@@ -46,6 +46,7 @@ class Weights:
     fraicheur: float = 0.30       # jours depuis la derniere sortie
     entourage: float = 0.50       # stats driver/jockey + entraineur
     vitesse: float = 0.55         # reduction kilometrique / temps de reference
+    mouvement: float = 0.60       # variation de cote entre reference et direct
     experience: float = 0.20      # nombre de courses (penalise les inedits)
 
     def as_dict(self) -> Dict[str, float]:

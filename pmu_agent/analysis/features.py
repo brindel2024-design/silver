@@ -25,6 +25,7 @@ FEATURE_LABELS = {
     "fraicheur": "Fraicheur",
     "entourage": "Driver / entraineur",
     "vitesse": "Reference chronometrique",
+    "mouvement": "Mouvement de cote",
     "experience": "Experience",
 }
 
@@ -197,6 +198,28 @@ def _vitesse(partant: Partant, course: Course) -> Optional[float]:
     return None
 
 
+def _mouvement(partant: Partant) -> Optional[float]:
+    """Variation de la cote entre le rapport de reference et le direct.
+
+    L'argent qui arrive tard est de l'argent informe : une cote qui se
+    resserre franchement en dit souvent plus que le papier, et c'est parfois
+    la seule information disponible quand les musiques manquent.
+
+    Positif = la cote a baisse (cheval soutenu). On prend le logarithme du
+    rapport pour que doubler et diviser par deux pesent symetriquement.
+
+    A noter : ce critere mesure le *changement* de la cote, la la ou la
+    probabilite de marche mesure son *niveau*. Les deux ne font donc pas
+    double emploi, mais le poids reste modere pour ne pas laisser le marche
+    peser deux fois dans le melange final.
+    """
+    if not partant.cote or not partant.cote_reference:
+        return None
+    if partant.cote <= 1.0 or partant.cote_reference <= 1.0:
+        return None
+    return math.log(partant.cote_reference / partant.cote)
+
+
 def _experience(partant: Partant) -> Optional[float]:
     if partant.inedit:
         return 0.0
@@ -235,6 +258,7 @@ def extraire_features(
             "fraicheur": _fraicheur(partant),
             "entourage": _entourage(partant),
             "vitesse": _vitesse(partant, course),
+            "mouvement": _mouvement(partant),
             "experience": _experience(partant),
         }
     return resultat
