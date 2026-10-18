@@ -1,0 +1,424 @@
+{
+ "participants": [
+  {
+   "numPmu": 1,
+   "nom": "SILVER LINING",
+   "age": 7,
+   "sexe": "FEMELLES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "M GUYON",
+   "entraineur": "LC ABRIVARD",
+   "musique": "1p 3p 2p 1p 4p (25) 2p",
+   "nombreCourses": 13,
+   "nombreVictoires": 0,
+   "nombrePlaces": 3,
+   "gainsParticipant": {
+    "gainsCarriere": 5975000,
+    "gainsVictoires": 2987500,
+    "gainsAnneeEnCours": 1203400
+   },
+   "handicapPoids": 59.1,
+   "handicapValeur": 29,
+   "placeCorde": 1,
+   "oeilleres": "OEILLERES_AUSTRALIENNES",
+   "nombreJoursDepuisDerniereCourse": 95,
+   "dernierRapportDirect": {
+    "rapport": 26.4
+   },
+   "dernierRapportReference": {
+    "rapport": 31.1
+   }
+  },
+  {
+   "numPmu": 2,
+   "nom": "MARQUISE DE SADE",
+   "age": 7,
+   "sexe": "MALES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "C DEMURO",
+   "entraineur": "AC ROUGET",
+   "musique": "2p 1p 5p 3p 2p (25) 1p",
+   "nombreCourses": 7,
+   "nombreVictoires": 0,
+   "nombrePlaces": 1,
+   "gainsParticipant": {
+    "gainsCarriere": 6933100,
+    "gainsVictoires": 3466500,
+    "gainsAnneeEnCours": 255200
+   },
+   "handicapPoids": 57.9,
+   "handicapValeur": 37,
+   "placeCorde": 2,
+   "oeilleres": "OEILLERES_CLASSIQUES",
+   "nombreJoursDepuisDerniereCourse": 40,
+   "dernierRapportDirect": {
+    "rapport": 31.4
+   },
+   "dernierRapportReference": {
+    "rapport": 35.5
+   }
+  },
+  {
+   "numPmu": 3,
+   "nom": "VENT D'AUTAN",
+   "age": 7,
+   "sexe": "MALES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "A LEMAITRE",
+   "entraineur": "JC ROUGET",
+   "musique": "4p 2p 3p 6p 1p (25) 3p",
+   "nombreCourses": 12,
+   "nombreVictoires": 0,
+   "nombrePlaces": 0,
+   "gainsParticipant": {
+    "gainsCarriere": 4865200,
+    "gainsVictoires": 2432600,
+    "gainsAnneeEnCours": 1460200
+   },
+   "handicapPoids": 59.0,
+   "handicapValeur": 31,
+   "placeCorde": 3,
+   "oeilleres": "OEILLERES_AUSTRALIENNES",
+   "nombreJoursDepuisDerniereCourse": 40,
+   "dernierRapportDirect": {
+    "rapport": 9.6
+   },
+   "dernierRapportReference": {
+    "rapport": 10.5
+   }
+  },
+  {
+   "numPmu": 4,
+   "nom": "ROCK THE CASBAH",
+   "age": 4,
+   "sexe": "MALES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "S PASQUIER",
+   "entraineur": "AC ROUGET",
+   "musique": "3p 5p 4p 2p 0p (25) 4p",
+   "nombreCourses": 21,
+   "nombreVictoires": 1,
+   "nombrePlaces": 1,
+   "gainsParticipant": {
+    "gainsCarriere": 6678000,
+    "gainsVictoires": 3339000,
+    "gainsAnneeEnCours": 3260100
+   },
+   "handicapPoids": 54.7,
+   "handicapValeur": 28,
+   "placeCorde": 4,
+   "oeilleres": "OEILLERES_AUSTRALIENNES",
+   "nombreJoursDepuisDerniereCourse": 12,
+   "dernierRapportDirect": {
+    "rapport": 31.1
+   },
+   "dernierRapportReference": {
+    "rapport": 29.2
+   }
+  },
+  {
+   "numPmu": 5,
+   "nom": "PETIT BONHEUR",
+   "age": 7,
+   "sexe": "FEMELLES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "PC BOUDOT",
+   "entraineur": "LC ABRIVARD",
+   "musique": "0p 6p 8p 5p 7p (25) 0p",
+   "nombreCourses": 31,
+   "nombreVictoires": 1,
+   "nombrePlaces": 2,
+   "gainsParticipant": {
+    "gainsCarriere": 15505700,
+    "gainsVictoires": 7752800,
+    "gainsAnneeEnCours": 3458500
+   },
+   "handicapPoids": 57.9,
+   "handicapValeur": 32,
+   "placeCorde": 5,
+   "oeilleres": "OEILLERES_CLASSIQUES",
+   "nombreJoursDepuisDerniereCourse": 12,
+   "dernierRapportDirect": {
+    "rapport": 20.1
+   },
+   "dernierRapportReference": {
+    "rapport": 23.7
+   }
+  },
+  {
+   "numPmu": 6,
+   "nom": "CAP FERRAT",
+   "age": 3,
+   "sexe": "FEMELLES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "T BACHELOT",
+   "entraineur": "P ALLAIRE",
+   "musique": "1p 4p 2p 5p 3p (25) 2p",
+   "nombreCourses": 10,
+   "nombreVictoires": 0,
+   "nombrePlaces": 0,
+   "gainsParticipant": {
+    "gainsCarriere": 12968500,
+    "gainsVictoires": 6484200,
+    "gainsAnneeEnCours": 4210000
+   },
+   "handicapPoids": 55.9,
+   "handicapValeur": 27,
+   "placeCorde": 6,
+   "oeilleres": "SANS_OEILLERES",
+   "nombreJoursDepuisDerniereCourse": 95,
+   "dernierRapportDirect": {
+    "rapport": 15.5
+   },
+   "dernierRapportReference": {
+    "rapport": 17.0
+   }
+  },
+  {
+   "numPmu": 7,
+   "nom": "LADY MONTMARTRE",
+   "age": 3,
+   "sexe": "MALES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "M BARZALONA",
+   "entraineur": "LC ABRIVARD",
+   "musique": "5p 3p 6p 4p 2p (25) 5p",
+   "nombreCourses": 8,
+   "nombreVictoires": 1,
+   "nombrePlaces": 1,
+   "gainsParticipant": {
+    "gainsCarriere": 12912100,
+    "gainsVictoires": 6456000,
+    "gainsAnneeEnCours": 5480200
+   },
+   "handicapPoids": 55.8,
+   "handicapValeur": 27,
+   "placeCorde": 7,
+   "oeilleres": "OEILLERES_CLASSIQUES",
+   "nombreJoursDepuisDerniereCourse": 28,
+   "dernierRapportDirect": {
+    "rapport": 27.1
+   },
+   "dernierRapportReference": {
+    "rapport": 26.5
+   }
+  },
+  {
+   "numPmu": 8,
+   "nom": "TAMBOUR BATTANT",
+   "age": 3,
+   "sexe": "HONGRES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "A HAMELIN",
+   "entraineur": "JC ROUGET",
+   "musique": "6p 7p 5p 0p 8p (25) 6p",
+   "nombreCourses": 12,
+   "nombreVictoires": 0,
+   "nombrePlaces": 3,
+   "gainsParticipant": {
+    "gainsCarriere": 16608100,
+    "gainsVictoires": 8304000,
+    "gainsAnneeEnCours": 883500
+   },
+   "handicapPoids": 56.4,
+   "handicapValeur": 33,
+   "placeCorde": 8,
+   "oeilleres": "OEILLERES_AUSTRALIENNES",
+   "nombreJoursDepuisDerniereCourse": 60,
+   "dernierRapportDirect": {
+    "rapport": 31.9
+   },
+   "dernierRapportReference": {
+    "rapport": 36.4
+   }
+  },
+  {
+   "numPmu": 9,
+   "nom": "SOLEIL LEVANT",
+   "age": 3,
+   "sexe": "MALES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "F VERON",
+   "entraineur": "AC ROUGET",
+   "musique": "2p 2p 1p 3p 5p (25) 1p",
+   "nombreCourses": 27,
+   "nombreVictoires": 3,
+   "nombrePlaces": 3,
+   "gainsParticipant": {
+    "gainsCarriere": 3598700,
+    "gainsVictoires": 1799300,
+    "gainsAnneeEnCours": 1040200
+   },
+   "handicapPoids": 57.5,
+   "handicapValeur": 29,
+   "placeCorde": 9,
+   "oeilleres": "OEILLERES_CLASSIQUES",
+   "nombreJoursDepuisDerniereCourse": 95,
+   "dernierRapportDirect": {
+    "rapport": 15.6
+   },
+   "dernierRapportReference": {
+    "rapport": 14.9
+   }
+  },
+  {
+   "numPmu": 10,
+   "nom": "GRAND CRU",
+   "age": 7,
+   "sexe": "FEMELLES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "E HARDOUIN",
+   "entraineur": "S GUARATO",
+   "musique": "7p 0p 6p 8p 4p (25) 7p",
+   "nombreCourses": 23,
+   "nombreVictoires": 0,
+   "nombrePlaces": 2,
+   "gainsParticipant": {
+    "gainsCarriere": 855200,
+    "gainsVictoires": 427600,
+    "gainsAnneeEnCours": 1367700
+   },
+   "handicapPoids": 59.2,
+   "handicapValeur": 32,
+   "placeCorde": 10,
+   "oeilleres": "OEILLERES_AUSTRALIENNES",
+   "nombreJoursDepuisDerniereCourse": 16,
+   "dernierRapportDirect": {
+    "rapport": 12.2
+   },
+   "dernierRapportReference": {
+    "rapport": 11.1
+   }
+  },
+  {
+   "numPmu": 11,
+   "nom": "BELLE EPOQUE",
+   "age": 4,
+   "sexe": "FEMELLES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "G MOSSE",
+   "entraineur": "LC ABRIVARD",
+   "musique": "3p 1p 4p 2p 6p (25) 3p",
+   "nombreCourses": 32,
+   "nombreVictoires": 2,
+   "nombrePlaces": 4,
+   "gainsParticipant": {
+    "gainsCarriere": 7788900,
+    "gainsVictoires": 3894400,
+    "gainsAnneeEnCours": 561100
+   },
+   "handicapPoids": 58.6,
+   "handicapValeur": 31,
+   "placeCorde": 11,
+   "oeilleres": "OEILLERES_CLASSIQUES",
+   "nombreJoursDepuisDerniereCourse": 28,
+   "dernierRapportDirect": {
+    "rapport": 20.2
+   },
+   "dernierRapportReference": {
+    "rapport": 22.3
+   }
+  },
+  {
+   "numPmu": 12,
+   "nom": "NUIT BLANCHE",
+   "age": 4,
+   "sexe": "HONGRES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "V CHEMINAUD",
+   "entraineur": "C FERLAND",
+   "musique": "8p 6p 0p 7p 5p (25) 0p",
+   "nombreCourses": 19,
+   "nombreVictoires": 1,
+   "nombrePlaces": 6,
+   "gainsParticipant": {
+    "gainsCarriere": 17865500,
+    "gainsVictoires": 8932700,
+    "gainsAnneeEnCours": 1135700
+   },
+   "handicapPoids": 58.2,
+   "handicapValeur": 28,
+   "placeCorde": 12,
+   "oeilleres": "OEILLERES_CLASSIQUES",
+   "nombreJoursDepuisDerniereCourse": 28,
+   "dernierRapportDirect": {
+    "rapport": 17.3
+   },
+   "dernierRapportReference": {
+    "rapport": 20.2
+   }
+  },
+  {
+   "numPmu": 13,
+   "nom": "COUP DE TABAC",
+   "age": 7,
+   "sexe": "MALES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "J CLAUDIC",
+   "entraineur": "C FERLAND",
+   "musique": "4p 5p 3p 1p 2p (25) 4p",
+   "nombreCourses": 7,
+   "nombreVictoires": 1,
+   "nombrePlaces": 2,
+   "gainsParticipant": {
+    "gainsCarriere": 4438400,
+    "gainsVictoires": 2219200,
+    "gainsAnneeEnCours": 4741300
+   },
+   "handicapPoids": 58.6,
+   "handicapValeur": 29,
+   "placeCorde": 13,
+   "oeilleres": "SANS_OEILLERES",
+   "nombreJoursDepuisDerniereCourse": 12,
+   "dernierRapportDirect": {
+    "rapport": 22.9
+   },
+   "dernierRapportReference": {
+    "rapport": 24.6
+   }
+  },
+  {
+   "numPmu": 14,
+   "nom": "ETOILE FILANTE",
+   "age": 3,
+   "sexe": "HONGRES",
+   "race": "PUR SANG",
+   "statut": "PARTANT",
+   "jockey": "L BOISSEAU",
+   "entraineur": "N CLEMENT",
+   "musique": "0p 8p 7p 6p 0p (25) 5p",
+   "nombreCourses": 8,
+   "nombreVictoires": 0,
+   "nombrePlaces": 2,
+   "gainsParticipant": {
+    "gainsCarriere": 17184500,
+    "gainsVictoires": 8592200,
+    "gainsAnneeEnCours": 1593100
+   },
+   "handicapPoids": 55.1,
+   "handicapValeur": 26,
+   "placeCorde": 14,
+   "oeilleres": "OEILLERES_AUSTRALIENNES",
+   "nombreJoursDepuisDerniereCourse": 21,
+   "dernierRapportDirect": {
+    "rapport": 1.9
+   },
+   "dernierRapportReference": {
+    "rapport": 1.7
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+[
+ {
+  "typePari": "E_SIMPLE_GAGNANT",
+  "rapports": [
+   {
+    "combinaison": "4",
+    "dividendePourUnEuro": 3.2,
+    "miseBase": 1
+   }
+  ]
+ },
+ {
+  "typePari": "E_SIMPLE_PLACE",
+  "rapports": [
+   {
+    "combinaison": "4",
+    "dividendePourUnEuro": 1.6,
+    "miseBase": 1
+   },
+   {
+    "combinaison": "9",
+    "dividendePourUnEuro": 2.4,
+    "miseBase": 1
+   },
+   {
+    "combinaison": "2",
+    "dividendePourUnEuro": 2.8,
+    "miseBase": 1
+   }
+  ]
+ },
+ {
+  "typePari": "E_TRIO",
+  "rapports": [
+   {
+    "combinaison": "4-9-2",
+    "dividendePourUnEuro": 28.7,
+    "miseBase": 1
+   }
+  ]
+ }
+]
